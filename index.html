@@ -78,10 +78,7 @@ a.card:hover .status svg{transform:translateX(3px)}
 
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.5;padding:16px 0 24px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px}
-.impressum h2{font:600 14px/1.4 Inter,system-ui,sans-serif;color:var(--ink);margin:0 0 2px}
-.impressum p{margin:0 0 2px}
-.impressum address{font-style:normal}
-.impressum a{color:var(--brand)}
+.implink{color:var(--brand);font-weight:600}
 
 @media (max-width:560px){.logo{height:44px}.dept{font-size:13px}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
@@ -152,18 +149,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-h
 <footer>
   <div class="container foot">
     <div>Rhein-Gymnasium · Fachschaft Informatik</div>
-    <section class="impressum" aria-labelledby="h-impressum">
-      <h2 id="h-impressum">Impressum</h2>
-      <p>Verantwortlich für den Inhalt:</p>
-      <address>
-        Carsten Reinhardt, StD<br>
-        Rhein-Gymnasium<br>
-        Düsseldorfer Str. 13<br>
-        51063 Köln<br>
-        Tel.: <a href="tel:+4922135533690">0221 35533690</a> (Sekr.)<br>
-        <a href="mailto:reinhardt@rhein-gymnasium.de">reinhardt@rhein-gymnasium.de</a>
-      </address>
-    </section>
+    <a class="implink" href="impressum.html">Impressum</a>
   </div>
 </footer>
 
