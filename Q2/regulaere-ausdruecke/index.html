@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reguläre Ausdrücke – Zusammenfassung und 50 Aufgaben – Informatik Q2</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1d2430; --muted: #5b6575;
+    --line: #dde1e8; --accent: #2457c5; --accent-soft: #e8eefb;
+    --l1: #2e8b57; --l1-soft: #e6f4ec; --l2: #c98a10; --l2-soft: #fbf2dd;
+    --l3: #c0392b; --l3-soft: #fbe7e4; --ok: #2e8b57; --bad: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--ink); font-size: 17px; line-height: 1.5; }
+  header { background: var(--ink); color: #fff; padding: 22px 32px 18px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 0; color: #c9d1de; }
+  main { max-width: 1400px; margin: 0 auto; padding: 20px 28px 60px; }
+  .re { font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace; font-size: 0.95em;
+        background: #eef1f6; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 22px 16px; margin-bottom: 18px; }
+  details.box > summary { cursor: pointer; font-size: 21px; font-weight: 700; padding: 10px 0; list-style-position: inside; }
+  .box h3 { font-size: 18px; margin: 18px 0 6px; color: var(--accent); }
+  .box p { margin: 6px 0; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 0 36px; }
+  table.sum { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 16px; }
+  table.sum th, table.sum td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.sum th { background: #f0f2f6; }
+  .warn { background: var(--l2-soft); border-left: 4px solid var(--l2); padding: 8px 14px; border-radius: 8px; margin: 10px 0; }
+  .src { color: var(--muted); font-size: 14px; }
+  .src a { color: var(--accent); }
+  .toolbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; display: flex;
+             flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           border-radius: 10px; padding: 9px 16px; min-height: 44px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .spacer { flex: 1; }
+  .count { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 18px; }
+  @media (max-width: 640px) { .grid, .cols { grid-template-columns: 1fr; } main { padding: 14px; } }
+  .task { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line);
+          border-radius: 14px; padding: 16px 20px; display: flex; flex-direction: column; }
+  .task.l1 { border-left-color: var(--l1); } .task.l2 { border-left-color: var(--l2); } .task.l3 { border-left-color: var(--l3); }
+  .task-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .task-head h3 { margin: 0; font-size: 18px; }
+  .badge { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 20px; }
+  .l1 .badge { background: var(--l1-soft); color: var(--l1); }
+  .l2 .badge { background: var(--l2-soft); color: var(--l2); }
+  .l3 .badge { background: var(--l3-soft); color: var(--l3); }
+  .dir { font-size: 13px; padding: 2px 10px; border-radius: 20px; background: #eef1f6; color: var(--muted); }
+  .topic { color: var(--muted); font-size: 14px; }
+  .task-body p { margin: 6px 0; }
+  .task-body ol, .task-body ul, .solution ol { margin: 6px 0; padding-left: 26px; }
+  table.dea { border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+  table.dea th, table.dea td { border: 1px solid var(--line); padding: 4px 12px; text-align: center; }
+  table.dea th { background: #f0f2f6; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; }
+  .solution { display: none; margin-top: 12px; background: var(--accent-soft); border-radius: 10px; padding: 10px 16px; }
+  .solution.show { display: block; }
+  .solution h4 { margin: 0 0 4px; font-size: 15px; color: var(--accent); }
+  .tester { display: none; margin-top: 12px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; }
+  .tester.show { display: block; }
+  .tester label { font-size: 14px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .tester-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tester input { flex: 1; min-width: 200px; font: inherit; font-family: "SF Mono", Menlo, Consolas, monospace;
+                  padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 44px; }
+  .symbols { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .symbols button { min-width: 44px; padding: 6px 10px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+  .result { margin-top: 8px; font-size: 15px; }
+  .result.ok { color: var(--ok); } .result.bad { color: var(--bad); }
+  .hidden { display: none !important; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 30px; }
+  @media print {
+    header { background: none; color: #000; padding: 0 0 8px; } header p { color: #333; }
+    .toolbar, .actions, .tester { display: none !important; }
+    .grid { display: block; } .task { break-inside: avoid; margin-bottom: 10px; border-left-width: 4px; }
+    body.print-solutions .solution { display: block; }
+    body:not(.print-solutions) .solution { display: none !important; }
+    body { background: #fff; font-size: 12pt; }
+    details.box { break-after: page; }
+  }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0 4px; color: #c9d1de; font-weight: 600; text-decoration: none; }
+  .back:hover { color: #fff; text-decoration: underline; }
+  .back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
+  @media print { .back { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">← Zurück zur Q2</a>
+  <h1>Reguläre Ausdrücke</h1>
+  <p>Informatik Q2 · Zusammenfassung nach inf-schule.de mit alternativen Schreibweisen · 50 Aufgaben: ★ Grundlagen (AFB I) · ★★ Anwenden (AFB II) · ★★★ Transfer (AFB III)</p>
+</header>
+<main>
+
+<details class="box" open>
+<summary>Zusammenfassung</summary>
+
+<div class="cols">
+<div>
+<h3>1. Grundbegriffe</h3>
+<p>Ein <strong>Alphabet</strong> Σ ist eine endliche Menge von Zeichen, z.&nbsp;B. Σ = {0, 1}. Ein <strong>Wort</strong> ist eine endliche Folge von Zeichen aus Σ. Das <strong>leere Wort</strong> hat die Länge 0 und heißt bei inf-schule <span class="re">λ</span> (Lambda). <span class="re">Σ*</span> ist die Menge aller Wörter über Σ, λ eingeschlossen. Eine <strong>formale Sprache</strong> ist eine Teilmenge L ⊆ Σ*.</p>
+<p>Ein <strong>regulärer Ausdruck</strong> beschreibt eine Sprache kurz und genau durch ein Muster. Die von α beschriebene Sprache heißt L(α).</p>
+
+<h3>2. Definition (Schreibweise nach inf-schule.de)</h3>
+<table class="sum">
+<tr><th>Ausdruck</th><th>beschreibt</th></tr>
+<tr><td><span class="re">Ø</span></td><td>die leere Menge { } (gar kein Wort)</td></tr>
+<tr><td><span class="re">λ</span></td><td>{λ}, nur das leere Wort</td></tr>
+<tr><td><span class="re">a</span> für jedes a ∈ Σ</td><td>{a}</td></tr>
+<tr><td><span class="re">αβ</span> (Konkatenation)</td><td>alle Wörter „Wort aus L(α), direkt dahinter Wort aus L(β)“</td></tr>
+<tr><td><span class="re">α+β</span> (Alternative)</td><td>alle Wörter aus L(α) oder aus L(β)</td></tr>
+<tr><td><span class="re">α*</span> (Iteration)</td><td>beliebig viele (auch 0) Wörter aus L(α) hintereinander</td></tr>
+</table>
+<p>Nur was sich mit diesen Regeln (und Klammern) bilden lässt, ist ein regulärer Ausdruck.</p>
+<p><strong>Vorrang:</strong> <span class="re">*</span> bindet am stärksten, dann die Konkatenation, dann <span class="re">+</span>. Also gilt <span class="re">01*+1 = (0(1*))+1</span>.</p>
+
+<h3>3. Beispiele über Σ = {0, 1}</h3>
+<table class="sum">
+<tr><th>Ausdruck</th><th>Sprache</th></tr>
+<tr><td><span class="re">0+1</span></td><td>{0, 1}</td></tr>
+<tr><td><span class="re">1*</span></td><td>{λ, 1, 11, 111, …}</td></tr>
+<tr><td><span class="re">01*</span></td><td>{0, 01, 011, …}: eine 0, danach beliebig viele 1</td></tr>
+<tr><td><span class="re">0*1*</span></td><td>beliebig viele 0, danach beliebig viele 1</td></tr>
+<tr><td><span class="re">0*+1*</span></td><td>Wörter nur aus 0 oder nur aus 1</td></tr>
+<tr><td><span class="re">0+1(0+1)*</span></td><td>Binärzahlen ohne führende Nullen</td></tr>
+</table>
+</div>
+
+<div>
+<h3>4. Alternative Schreibweisen</h3>
+<p>In Büchern, Abituraufgaben und Programmiersprachen werden andere Zeichen benutzt. Die Bedeutung bleibt gleich.</p>
+<table class="sum">
+<tr><th>Bedeutung</th><th>inf-schule</th><th>andere Bücher</th><th>Praxis (Regex in Java, Editoren)</th></tr>
+<tr><td>Alternative</td><td><span class="re">a+b</span></td><td><span class="re">a|b</span>, <span class="re">a∪b</span></td><td><span class="re">a|b</span>, <span class="re">[ab]</span></td></tr>
+<tr><td>leeres Wort</td><td><span class="re">λ</span></td><td><span class="re">ε</span></td><td>(nichts schreiben)</td></tr>
+<tr><td>leere Sprache</td><td><span class="re">Ø</span></td><td><span class="re">∅</span>, { }</td><td>–</td></tr>
+<tr><td>beliebig oft</td><td><span class="re">a*</span></td><td><span class="re">a*</span></td><td><span class="re">a*</span></td></tr>
+<tr><td>mindestens einmal</td><td><span class="re">aa*</span></td><td><span class="re">a⁺</span></td><td><span class="re">a+</span></td></tr>
+<tr><td>optional</td><td><span class="re">(a+λ)</span></td><td><span class="re">(a|ε)</span></td><td><span class="re">a?</span></td></tr>
+<tr><td>genau n-mal</td><td><span class="re">aaa</span> (ausschreiben)</td><td><span class="re">a³</span>, <span class="re">aⁿ</span></td><td><span class="re">a{3}</span>, <span class="re">a{2,4}</span></td></tr>
+<tr><td>Zeichenbereich</td><td><span class="re">(0+1+…+9)</span></td><td>–</td><td><span class="re">[0-9]</span>, <span class="re">[a-z]</span>, <span class="re">\d</span></td></tr>
+<tr><td>„alle außer“</td><td>–</td><td>–</td><td><span class="re">[^0-9]</span></td></tr>
+</table>
+<div class="warn"><strong>Achtung:</strong> Das Zeichen <span class="re">+</span> bedeutet bei inf-schule „oder“, in der Praxis-Schreibweise dagegen „mindestens einmal“. Ein hochgestelltes <span class="re">⁺</span> heißt ebenfalls „mindestens einmal“. Immer zuerst klären, welche Schreibweise gilt!</div>
+
+<h3>5. Potenzen und Mengenschreibweise</h3>
+<p><span class="re">aⁿ</span> ist das Wort aus n Zeichen a, <span class="re">a⁰ = λ</span>. Entsprechend ist <span class="re">(ab)³ = ababab</span>. Für Mengen von Wörtern gilt: <span class="re">Σⁿ</span> = alle Wörter der Länge n, <span class="re">Σ* = Σ⁰ ∪ Σ¹ ∪ Σ² ∪ …</span>, <span class="re">Σ⁺ = Σ* ohne λ</span>.</p>
+<p>Sprachen werden oft in <strong>Mengenschreibweise</strong> angegeben:</p>
+<table class="sum">
+<tr><th>Mengenschreibweise</th><th>regulärer Ausdruck</th></tr>
+<tr><td>{aⁿbᵐ | n, m ≥ 0}</td><td><span class="re">a*b*</span></td></tr>
+<tr><td>{(ab)ⁿ | n ≥ 1}</td><td><span class="re">ab(ab)*</span></td></tr>
+<tr><td>{a²ⁿ | n ≥ 0}</td><td><span class="re">(aa)*</span></td></tr>
+<tr><td>{w ∈ {a,b}* | w beginnt mit a}</td><td><span class="re">a(a+b)*</span></td></tr>
+<tr><td>{aⁿbⁿ | n ≥ 0}</td><td><strong>keiner</strong>, die Sprache ist nicht regulär</td></tr>
+</table>
+<p>Die Hochzahl n ist <em>kein</em> Operator regulärer Ausdrücke. Kommen zwei Hochzahlen mit derselben Variablen vor (aⁿbⁿ), müssen beide Teile gleich lang sein. Das kann kein regulärer Ausdruck ausdrücken.</p>
+
+<h3>6. Zusammenhang und Grenzen</h3>
+<p>Reguläre Ausdrücke, (nicht)deterministische endliche Automaten und reguläre Grammatiken beschreiben genau dieselben Sprachen, die <strong>regulären Sprachen</strong>. Zu jedem Ausdruck lässt sich ein Automat bauen (Baukastenprinzip für Ø, λ, a, αβ, α+β, α*) und umgekehrt.</p>
+<p>Ein endlicher Automat hat nur endlich viele Zustände und kann deshalb nicht beliebig weit zählen. Sprachen wie {aⁿbⁿ | n ≥ 0} oder korrekt geklammerte Ausdrücke sind nicht regulär. Sie lassen sich aber mit einer (kontextfreien) Grammatik beschreiben, z.&nbsp;B. S → aSb | λ.</p>
+</div>
+</div>
+<p class="src">Quellen: <a href="https://inf-schule.de/automaten-sprachen/sprachenundautomaten/sprachbeschreibung/regulaereausdruecke/konzept_regulaererausdruck" target="_blank" rel="noopener">inf-schule: Fachkonzept Regulärer Ausdruck</a> · <a href="https://inf-schule.de/automaten-sprachen/sprachenundautomaten/sprachbeschreibung/regulaereausdruecke/exkurs_regulaereausdruecke" target="_blank" rel="noopener">inf-schule: Reguläre Ausdrücke in der Praxis</a> · <a href="https://inf-schule.de/automaten-sprachen/sprachenundautomaten/spracherkennung/regulaeresprachen/theorie_regulaereausdrueckeendlicheautomaten" target="_blank" rel="noopener">inf-schule: Reguläre Ausdrücke und endliche Automaten</a></p>
+</details>
+
+<div class="toolbar">
+  <button data-filter="all" class="active">Alle</button>
+  <button data-filter="1">★ Grundlagen</button>
+  <button data-filter="2">★★ Anwenden</button>
+  <button data-filter="3">★★★ Transfer</button>
+  <span class="count" id="count"></span>
+  <span class="spacer"></span>
+  <button id="toggleAll">Alle Lösungen zeigen</button>
+  <button id="printBtn">Drucken</button>
+</div>
+
+<p class="src" style="margin-top:-6px">In den Aufgaben gilt die Schreibweise nach inf-schule (<span class="re">+</span> = oder, <span class="re">λ</span> = leeres Wort), sofern nichts anderes angegeben ist. <span class="re">Z</span> steht abkürzend für <span class="re">(0+1+2+3+4+5+6+7+8+9)</span>, <span class="re">P</span> für <span class="re">(1+2+…+9)</span>. Unter „Ausdruck testen“ wird dein eigener Ausdruck mit allen kurzen Wörtern gegen die Musterlösung geprüft (Z und P dort bitte ausschreiben).</p>
+
+<div class="grid" id="grid"></div>
+
+<footer>Bei Konstruktionsaufgaben gibt es meist mehrere richtige Ausdrücke. Entscheidend ist, dass genau dieselbe Sprache beschrieben wird.</footer>
+</main>
+
+<script>
+const Z = "(0+1+2+3+4+5+6+7+8+9)";
+const P = "(1+2+3+4+5+6+7+8+9)";
+const AB = ["a","b"], BIN = ["0","1"], DIG = ["0","1","2","3","4","5","6","7","8","9"];
+const R2W = "Ausdruck → Wörter", W2R = "Sprache → Ausdruck", TH = "Theorie";
+
+/* level, dir, topic, text, sol; optional expr (Wort testen) oder ref + alpha (Ausdruck testen) */
+const TASKS = [
+/* ───────────── ★ Grundlagen ───────────── */
+{ level:1, dir:R2W, topic:"Wörter prüfen",
+  text:`Gegeben ist <span class="re">α = (a+b)c</span>. Entscheide für jedes Wort, ob es zu L(α) gehört: <span class="re">ac</span>, <span class="re">bc</span>, <span class="re">abc</span>, <span class="re">c</span>.`,
+  sol:`<span class="re">ac</span> ja, <span class="re">bc</span> ja, <span class="re">abc</span> nein (aus der Klammer wird nur <em>ein</em> Zeichen gewählt), <span class="re">c</span> nein (die Klammer muss ein Zeichen liefern). L(α) = {ac, bc}.`,
+  expr:"(a+b)c" },
+{ level:1, dir:R2W, topic:"Wörter prüfen",
+  text:`Gegeben ist <span class="re">α = ab*</span>. Welche der Wörter <span class="re">a</span>, <span class="re">ab</span>, <span class="re">abbb</span>, <span class="re">b</span>, <span class="re">aba</span> gehören zu L(α)?`,
+  sol:`<span class="re">a</span>, <span class="re">ab</span> und <span class="re">abbb</span>. Der Stern bezieht sich nur auf b. <span class="re">b</span> beginnt nicht mit a, <span class="re">aba</span> hat nach den b noch ein a.`,
+  expr:"ab*" },
+{ level:1, dir:R2W, topic:"Sprache aufzählen",
+  text:`Gib alle Wörter der Sprache <span class="re">L((a+b)(a+b))</span> an.`,
+  sol:`{aa, ab, ba, bb}, also alle Wörter der Länge 2 über {a, b}.`,
+  expr:"(a+b)(a+b)" },
+{ level:1, dir:R2W, topic:"Sprache aufzählen",
+  text:`Gib die fünf kürzesten Wörter der Sprache <span class="re">L(a*b)</span> an.`,
+  sol:`b, ab, aab, aaab, aaaab.`,
+  expr:"a*b" },
+{ level:1, dir:R2W, topic:"Sprache beschreiben",
+  text:`Beschreibe <span class="re">L((ab)*)</span> in Worten und gib die vier kürzesten Wörter an. Vergleiche mit <span class="re">L(ab*)</span>.`,
+  sol:`L((ab)*): beliebig viele (auch null) Wiederholungen von ab, also λ, ab, abab, ababab.<br>L(ab*) dagegen: a, ab, abb, abbb. Ohne Klammern wirkt der Stern nur auf das Zeichen direkt davor.`,
+  expr:"(ab)*" },
+{ level:1, dir:R2W, topic:"Das leere Wort",
+  text:`Entscheide jeweils, ob <span class="re">λ</span> zur Sprache gehört:<ol type="a"><li><span class="re">a*b*</span></li><li><span class="re">aa*b*</span></li><li><span class="re">(a+λ)b</span></li><li><span class="re">(a+λ)(b+λ)</span></li><li><span class="re">Ø*</span></li></ol>`,
+  sol:`a) ja · b) nein (mindestens ein a) · c) nein (b ist Pflicht) · d) ja · e) ja: Auch Ø* enthält das leere Wort, weil der Stern 0-mal angewendet werden darf. L(Ø*) = {λ}.` },
+{ level:1, dir:R2W, topic:"Vorrang der Operatoren",
+  text:`Gib alle Wörter von <span class="re">L(a+bc)</span> und von <span class="re">L((a+b)c)</span> an.`,
+  sol:`L(a+bc) = {a, bc}, weil die Konkatenation stärker bindet als die Alternative. L((a+b)c) = {ac, bc}.` },
+{ level:1, dir:R2W, topic:"Wörter prüfen",
+  text:`Gegeben ist <span class="re">α = (0+1)*1</span> über Σ = {0, 1}. Welche der Wörter <span class="re">1</span>, <span class="re">0</span>, <span class="re">101</span>, <span class="re">110</span>, <span class="re">λ</span> gehören zu L(α)? Beschreibe L(α) in Worten.`,
+  sol:`<span class="re">1</span> und <span class="re">101</span>. L(α) enthält alle Binärwörter, die auf 1 enden.`,
+  expr:"(0+1)*1" },
+{ level:1, dir:R2W, topic:"Sprache aufzählen",
+  text:`Gib alle Wörter der Länge 3 aus <span class="re">L(a(a+b)*b)</span> an.`,
+  sol:`<span class="re">aab</span> und <span class="re">abb</span>: erstes Zeichen a, letztes b, dazwischen ein beliebiges Zeichen.`,
+  expr:"a(a+b)*b" },
+{ level:1, dir:R2W, topic:"Sprache beschreiben",
+  text:`Beschreibe die Sprache <span class="re">L((a+b)*a(a+b)*)</span> über Σ = {a, b} in einem Satz.`,
+  sol:`Alle Wörter über {a, b}, die mindestens ein a enthalten.`,
+  expr:"(a+b)*a(a+b)*" },
+{ level:1, dir:R2W, topic:"Mengenschreibweise lesen",
+  text:`Gib zu jeder Sprache die drei kürzesten Wörter an:<ol type="a"><li>{aⁿb | n ≥ 0}</li><li>{(ab)ⁿ | n ≥ 1}</li><li>{aⁿbaⁿ | n ≥ 0}</li><li>{0ⁿ1ᵐ | n ≥ 1, m ≥ 2}</li></ol>`,
+  sol:`a) b, ab, aab · b) ab, abab, ababab · c) b, aba, aabaa · d) 011, 0011, 0111 (beide haben Länge 4, danach z.&nbsp;B. 00011).` },
+{ level:1, dir:W2R, topic:"Ausdruck angeben",
+  text:`Gib einen regulären Ausdruck für die endliche Sprache {ab, abb, abbb} an.`,
+  sol:`Zum Beispiel <span class="re">ab+abb+abbb</span> oder kürzer <span class="re">ab(b+λ)(b+λ)</span>.`,
+  ref:"ab+abb+abbb", alpha:AB },
+{ level:1, dir:W2R, topic:"Ausdruck angeben",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, die mit a beginnen.`,
+  sol:`<span class="re">a(a+b)*</span>`,
+  ref:"a(a+b)*", alpha:AB },
+{ level:1, dir:W2R, topic:"Ausdruck angeben",
+  text:`Gib einen regulären Ausdruck für alle Binärwörter an, die auf <span class="re">00</span> enden.`,
+  sol:`<span class="re">(0+1)*00</span>`,
+  ref:"(0+1)*00", alpha:BIN },
+{ level:1, dir:W2R, topic:"Ausdruck angeben",
+  text:`Die Sprache der Binärzahlen ohne führende Nullen ist L<sub>Bin</sub> = {0, 1, 10, 11, 100, 101, …}. Gib einen regulären Ausdruck für L<sub>Bin</sub> an.`,
+  sol:`<span class="re">0+1(0+1)*</span>`,
+  ref:"0+1(0+1)*", alpha:BIN },
+{ level:1, dir:R2W, topic:"Gleichwertige Ausdrücke",
+  text:`Welche der Ausdrücke beschreiben dieselbe Sprache? <span class="re">a*a</span>, <span class="re">aa*</span>, <span class="re">a*</span>, <span class="re">(a+λ)a*</span>`,
+  sol:`<span class="re">a*a</span> und <span class="re">aa*</span> beschreiben „mindestens ein a“ (in anderer Schreibweise a⁺). <span class="re">a*</span> und <span class="re">(a+λ)a*</span> beschreiben beide „beliebig viele a, auch keins“.` },
+{ level:1, dir:R2W, topic:"Wörter prüfen",
+  text:`Gegeben ist <span class="re">α = (x+y)z*</span>. Entscheide für <span class="re">xzzz</span>, <span class="re">yy</span>, <span class="re">z</span> und <span class="re">y</span>, ob sie zu L(α) gehören, und begründe.`,
+  sol:`<span class="re">xzzz</span> ja · <span class="re">yy</span> nein (nur ein Zeichen aus {x, y}) · <span class="re">z</span> nein (x oder y fehlt am Anfang) · <span class="re">y</span> ja (z* 0-mal).`,
+  expr:"(x+y)z*" },
+
+/* ───────────── ★★ Anwenden ───────────── */
+{ level:2, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, die <strong>genau ein</strong> b enthalten.`,
+  sol:`<span class="re">a*ba*</span>`,
+  ref:"a*ba*", alpha:AB },
+{ level:2, dir:W2R, topic:"Mengenschreibweise → Ausdruck",
+  text:`Gib für jede Sprache einen regulären Ausdruck an:<ol type="a"><li>{aⁿbᵐ | n ≥ 1, m ≥ 0}</li><li>{a²ⁿ | n ≥ 0}</li><li>{(ab)ⁿc | n ≥ 0}</li><li>{aⁿ | n ≥ 0} ∪ {bⁿ | n ≥ 0}</li><li>{w ∈ {a,b}* | |w| = 3}</li></ol>`,
+  sol:`a) <span class="re">aa*b*</span> · b) <span class="re">(aa)*</span> · c) <span class="re">(ab)*c</span> · d) <span class="re">a*+b*</span> · e) <span class="re">(a+b)(a+b)(a+b)</span>` },
+{ level:2, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, die <strong>mindestens zwei</strong> b enthalten.`,
+  sol:`<span class="re">(a+b)*b(a+b)*b(a+b)*</span> oder kürzer <span class="re">a*ba*b(a+b)*</span>`,
+  ref:"a*ba*b(a+b)*", alpha:AB },
+{ level:2, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} mit gerader Länge an (λ hat Länge 0 und gehört dazu).`,
+  sol:`<span class="re">((a+b)(a+b))*</span>`,
+  ref:"((a+b)(a+b))*", alpha:AB },
+{ level:2, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} mit einer <strong>ungeraden Anzahl</strong> von a an.`,
+  sol:`<span class="re">b*ab*(ab*ab*)*</span>: ein erstes a, danach beliebig viele Paare von a, dazwischen beliebig viele b.`,
+  ref:"b*ab*(ab*ab*)*", alpha:AB },
+{ level:2, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, die das Teilwort <span class="re">bb</span> <strong>nicht</strong> enthalten.`,
+  sol:`<span class="re">(a+ba)*(b+λ)</span>. Jedes b muss von einem a gefolgt werden, außer es steht ganz am Ende.`,
+  ref:"(a+ba)*(b+λ)", alpha:AB },
+{ level:2, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, in denen auf jedes a direkt ein b folgt.`,
+  sol:`<span class="re">(b+ab)*</span>`,
+  ref:"(b+ab)*", alpha:AB },
+{ level:2, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle nichtleeren Wörter über Σ = {a, b} an, die mit demselben Zeichen beginnen und enden.`,
+  sol:`<span class="re">a+b+a(a+b)*a+b(a+b)*b</span>. Die Einzelzeichen a und b nicht vergessen.`,
+  ref:"a+b+a(a+b)*a+b(a+b)*b", alpha:AB },
+{ level:2, dir:R2W, topic:"Ausdruck → Mengenschreibweise",
+  text:`Gib die Sprachen in Mengenschreibweise mit Hochzahlen an:<ol type="a"><li><span class="re">(aa)*b</span></li><li><span class="re">a*ba*</span></li><li><span class="re">ab(ab)*</span></li><li><span class="re">0*11*</span></li></ol>`,
+  sol:`a) {a²ⁿb | n ≥ 0} · b) {aⁿbaᵐ | n, m ≥ 0} · c) {(ab)ⁿ | n ≥ 1} · d) {0ⁿ1ᵐ | n ≥ 0, m ≥ 1}.<br>Bei b) braucht man zwei verschiedene Variablen, weil die Anzahlen unabhängig sind.` },
+{ level:2, dir:W2R, topic:"Anwendung: Raumnummern",
+  text:`Raumnummern bestehen aus einem Gebäudebuchstaben A, B oder C, der Etage 0 bis 3 und einer zweistelligen Raumnummer 00 bis 99 (z.&nbsp;B. <span class="re">A123</span>, <span class="re">C005</span>). Gib einen regulären Ausdruck in der Schreibweise nach inf-schule <strong>und</strong> in der Praxis-Schreibweise an.`,
+  sol:`inf-schule: <span class="re">(A+B+C)(0+1+2+3)ZZ</span><br>Praxis: <span class="re">[ABC][0-3][0-9][0-9]</span> oder <span class="re">[A-C][0-3][0-9]{2}</span><br>Die Sprache ist endlich: 3 · 4 · 10 · 10 = 1200 Wörter.`,
+  ref:`(A+B+C)(0+1+2+3)${Z}${Z}`, alpha:["A","B","C",...DIG] },
+{ level:2, dir:W2R, topic:"Anwendung: ganze Zahlen",
+  text:`Gib einen regulären Ausdruck für ganze Zahlen in Dezimalschreibweise an: optional ein Minuszeichen <span class="re">−</span>, keine führenden Nullen, die Zahl 0 ist erlaubt (auch <span class="re">−0</span> darf akzeptiert werden).`,
+  sol:`<span class="re">(−+λ)(0+PZ*)</span>, in Praxis-Schreibweise <span class="re">-?(0|[1-9][0-9]*)</span>.`,
+  ref:`(−+λ)(0+${P}${Z}*)`, alpha:["−",...DIG] },
+{ level:2, dir:W2R, topic:"Automat → Ausdruck",
+  text:`Ein DEA über Σ = {a, b} hat den Startzustand q0 und den Endzustand q1. Fehlende Übergänge führen in einen Fehlerzustand. Gib einen regulären Ausdruck für die akzeptierte Sprache an.
+  <table class="dea"><tr><th>δ</th><th>a</th><th>b</th></tr><tr><td>→ q0</td><td>q1</td><td>–</td></tr><tr><td>*q1</td><td>q1</td><td>q0</td></tr></table>`,
+  sol:`<span class="re">a(a+ba)*</span>. Von q0 kommt man nur mit a nach q1. In q1 bleibt man mit a oder kehrt mit ba über q0 zurück.`,
+  ref:"a(a+ba)*", alpha:AB },
+{ level:2, dir:R2W, topic:"Ausdruck → Automat",
+  text:`Gib die Übergangstabelle (oder den Übergangsgraphen) eines DEA an, der <span class="re">L((ab)*c)</span> über Σ = {a, b, c} akzeptiert. Fehlende Übergänge führen in einen Fehlerzustand.`,
+  sol:`<table class="dea"><tr><th>δ</th><th>a</th><th>b</th><th>c</th></tr><tr><td>→ q0</td><td>q1</td><td>–</td><td>q2</td></tr><tr><td>q1</td><td>–</td><td>q0</td><td>–</td></tr><tr><td>*q2</td><td>–</td><td>–</td><td>–</td></tr></table>„–“ führt jeweils in den Fehlerzustand.` },
+{ level:2, dir:R2W, topic:"Ausdruck → Grammatik",
+  text:`Gib eine reguläre Grammatik (Startsymbol, Nichtterminale, Terminale, Produktionen) an, die <span class="re">L(a(b+c)*d)</span> erzeugt.`,
+  sol:`Startsymbol S, N = {S, A}, T = {a, b, c, d},<br>P = { S → aA, A → bA | cA | d }` },
+{ level:2, dir:W2R, topic:"Grammatik → Ausdruck",
+  text:`Gegeben ist die reguläre Grammatik mit Startsymbol S und P = { S → 0S | 1A, A → 1A | 0 }. Gib einen regulären Ausdruck für die erzeugte Sprache an.`,
+  sol:`<span class="re">0*11*0</span>: beliebig viele Nullen, mindestens eine Eins, am Ende genau eine Null. In Mengenschreibweise {0ⁿ1ᵐ0 | n ≥ 0, m ≥ 1}.`,
+  ref:"0*11*0", alpha:BIN },
+{ level:2, dir:TH, topic:"Vereinfachen",
+  text:`Vereinfache die Ausdrücke so weit wie möglich:<ol type="a"><li><span class="re">(a+b)*+a*</span></li><li><span class="re">(a*)*</span></li><li><span class="re">(a+λ)*</span></li><li><span class="re">aa*+λ</span></li><li><span class="re">aØ+b</span></li></ol>`,
+  sol:`a) <span class="re">(a+b)*</span>, da L(a*) ⊆ L((a+b)*) · b) <span class="re">a*</span> · c) <span class="re">a*</span> · d) <span class="re">a*</span> · e) <span class="re">b</span>, denn eine Konkatenation mit Ø ergibt Ø (es gibt kein Wort, das man anhängen könnte).` },
+{ level:2, dir:TH, topic:"Gleichheit begründen",
+  text:`Begründe, dass <span class="re">(a*b*)*</span> und <span class="re">(a+b)*</span> dieselbe Sprache beschreiben.`,
+  sol:`⊆: Jedes Wort aus L((a*b*)*) besteht nur aus a und b.<br>⊇: Ein beliebiges Wort aus a und b lässt sich Zeichen für Zeichen zerlegen. Jedes einzelne a ist ein Wort aus a*b* (mit 0 b), jedes b ebenso (mit 0 a). Der äußere Stern setzt die Teile zusammen.` },
+{ level:2, dir:TH, topic:"Gleichheit begründen",
+  text:`Entscheide mit Begründung, ob <span class="re">(ab)*a</span> und <span class="re">a(ba)*</span> dieselbe Sprache beschreiben.`,
+  sol:`Ja. Beide beschreiben a, aba, ababa, …, also {(ab)ⁿa | n ≥ 0} = {a(ba)ⁿ | n ≥ 0}. Für jedes n entsteht dasselbe Wort, nur die Klammerung ist verschoben.`,
+  ref:"(ab)*a", alpha:AB },
+{ level:2, dir:TH, topic:"Praxis-Schreibweise übersetzen",
+  text:`Übersetze die Praxis-Ausdrücke in die Schreibweise nach inf-schule und gib jeweils zwei Wörter an:<ol type="a"><li><span class="re">[a-c]x?</span></li><li><span class="re">(ab)+</span></li><li><span class="re">[01]*1</span></li><li><span class="re">a{3}b|c</span></li></ol>`,
+  sol:`a) <span class="re">(a+b+c)(x+λ)</span>, z.&nbsp;B. a, cx · b) <span class="re">ab(ab)*</span>, z.&nbsp;B. ab, abab · c) <span class="re">(0+1)*1</span>, z.&nbsp;B. 1, 011 · d) <span class="re">aaab+c</span>: genau die Wörter aaab und c.` },
+{ level:2, dir:W2R, topic:"Anwendung: E-Mail-Adressen",
+  text:`Vereinfachte E-Mail-Adressen bestehen aus einem nichtleeren Namen aus den Buchstaben x und y, dem Zeichen <span class="re">@</span>, einer nichtleeren Domain aus x und y und der Endung <span class="re">.de</span>, z.&nbsp;B. <span class="re">xyx@yy.de</span>. Gib einen regulären Ausdruck an (<span class="re">@</span> und <span class="re">.</span> sind normale Zeichen).`,
+  sol:`<span class="re">(x+y)(x+y)*@(x+y)(x+y)*.de</span><br>Praxis-Schreibweise: <span class="re">[xy]+@[xy]+\\.de</span> (der Punkt muss dort mit \\ maskiert werden, weil . sonst „beliebiges Zeichen“ bedeutet).`,
+  ref:"(x+y)(x+y)*@(x+y)(x+y)*.de", alpha:["x","y","@",".","d","e"] },
+
+/* ───────────── ★★★ Transfer ───────────── */
+{ level:3, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, die eine gerade Anzahl a <strong>und</strong> eine gerade Anzahl b enthalten. Tipp: Betrachte das Wort in Zweierblöcken.`,
+  sol:`<span class="re">(aa+bb+(ab+ba)(aa+bb)*(ab+ba))*</span>. Die Blöcke aa und bb ändern die Paritäten nicht. Ein gemischter Block ab oder ba macht beide Anzahlen ungerade, ein zweiter gemischter Block macht sie wieder gerade.`,
+  ref:"(aa+bb+(ab+ba)(aa+bb)*(ab+ba))*", alpha:AB },
+{ level:3, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Binärwörter an, deren Zahlenwert durch 3 teilbar ist (führende Nullen erlaubt, λ zählt als Wert 0). Tipp: Entwirf zuerst einen DEA mit den Zuständen „Rest 0“, „Rest 1“, „Rest 2“.`,
+  sol:`DEA: Beim Lesen eines Bits gilt Rest<sub>neu</sub> = (2·Rest + Bit) mod 3.
+  <table class="dea"><tr><th>δ</th><th>0</th><th>1</th></tr><tr><td>→*r0</td><td>r0</td><td>r1</td></tr><tr><td>r1</td><td>r2</td><td>r0</td></tr><tr><td>r2</td><td>r1</td><td>r2</td></tr></table>
+  Ausdruck: <span class="re">(0+1(01*0)*1)*</span>. In r0 bleibt man mit 0, oder man geht mit 1 nach r1, pendelt beliebig oft mit 01*0 über r2 und kehrt mit 1 nach r0 zurück.`,
+  ref:"(0+1(01*0)*1)*", alpha:BIN },
+{ level:3, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen möglichst kurzen regulären Ausdruck für alle Wörter über Σ = {a, b} an, die das Teilwort <span class="re">ab</span> nicht enthalten.`,
+  sol:`<span class="re">b*a*</span>, also {bⁿaᵐ | n, m ≥ 0}. Sobald ein a gelesen wurde, darf kein b mehr folgen.`,
+  ref:"b*a*", alpha:AB },
+{ level:3, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, die <strong>nicht</strong> auf <span class="re">ab</span> enden.`,
+  sol:`<span class="re">λ+a+b+(a+b)*(aa+ba+bb)</span>. Wörter der Länge 0 und 1 enden nie auf ab, bei längeren sind die letzten zwei Zeichen aa, ba oder bb.`,
+  ref:"λ+a+b+(a+b)*(aa+ba+bb)", alpha:AB },
+{ level:3, dir:TH, topic:"Fehleranalyse",
+  text:`Ein Schüler gibt für „alle Wörter über {a, b}, die auf abb enden“ den Ausdruck <span class="re">(a+b)*abb(a+b)*</span> an. Beurteile die Lösung mit einem Gegenbeispiel und verbessere sie.`,
+  sol:`Falsch. Der Ausdruck beschreibt alle Wörter, die abb <em>enthalten</em>. Gegenbeispiel: <span class="re">abba</span> liegt in der Sprache, endet aber nicht auf abb. Richtig: <span class="re">(a+b)*abb</span>.`,
+  ref:"(a+b)*abb", alpha:AB },
+{ level:3, dir:TH, topic:"Fehleranalyse",
+  text:`Eine Schülerin behauptet: „<span class="re">(ab+b)*</span> beschreibt genau die Wörter über {a, b}, die das Teilwort aa nicht enthalten.“ Beurteile die Behauptung und verbessere den Ausdruck gegebenenfalls.`,
+  sol:`Falsch. Kein Wort aus L((ab+b)*) enthält aa, aber nicht jedes Wort ohne aa ist enthalten: <span class="re">a</span> oder <span class="re">ba</span> enden auf a und fehlen. Verbessert: <span class="re">(ab+b)*(a+λ)</span>.`,
+  ref:"(ab+b)*(a+λ)", alpha:AB },
+{ level:3, dir:TH, topic:"Regulär oder nicht?",
+  text:`Gesucht ist ein regulärer Ausdruck für L = {aⁿbⁿ | n ≥ 0} = {λ, ab, aabb, aaabbb, …}. Ein Mitschüler schlägt <span class="re">a*b*</span> vor.<ol type="a"><li>Zeige, dass der Vorschlag falsch ist.</li><li>Begründe, warum es keinen regulären Ausdruck für L geben kann.</li><li>Gib eine Grammatik an, die L erzeugt.</li></ol>`,
+  sol:`a) <span class="re">aab</span> liegt in L(a*b*), aber nicht in L. a*b* beschreibt {aⁿbᵐ | n, m ≥ 0}: Die Anzahlen sind dort unabhängig.<br>b) Zu jedem regulären Ausdruck gibt es einen DEA mit endlich vielen, etwa k Zuständen. Nach dem Lesen von a⁰, a¹, …, aᵏ (k+1 Wörter) ist der Automat nach dem Schubfachprinzip für zwei verschiedene i ≠ j im selben Zustand. Liest er danach bⁱ, landet er in beiden Fällen im selben Zustand. Er müsste aber aⁱbⁱ akzeptieren und aʲbⁱ ablehnen. Widerspruch: Ein endlicher Automat kann nicht beliebig weit zählen.<br>c) S → aSb | λ (kontextfrei, nicht regulär).` },
+{ level:3, dir:TH, topic:"Regulär oder nicht?",
+  text:`Entscheide für jede Sprache, ob sie regulär ist. Gib bei regulären Sprachen einen regulären Ausdruck an, bei den anderen eine kurze Begründung.<ol type="a"><li>{aⁿbᵐ | n, m ≥ 0}</li><li>{a²ⁿ | n ≥ 0}</li><li>{aⁿbaⁿ | n ≥ 0}</li><li>{aⁿbᵐ | n + m ist gerade}</li><li>{aⁿbᵐ | 0 ≤ n ≤ 2, m ≥ 0}</li><li>{aⁿb²ⁿ | n ≥ 0}</li></ol>`,
+  sol:`a) regulär: <span class="re">a*b*</span><br>b) regulär: <span class="re">(aa)*</span><br>c) nicht regulär: Die a vor und nach dem b müssen gleich viele sein, ein endlicher Automat müsste beliebig weit zählen (wie bei aⁿbⁿ).<br>d) regulär: <span class="re">(aa)*(bb)*+a(aa)*b(bb)*</span> (beide Anzahlen gerade oder beide ungerade). Es kommt nur auf die Parität an, nicht auf die genaue Anzahl.<br>e) regulär: <span class="re">(λ+a+aa)b*</span>, die Zählung ist nach oben begrenzt.<br>f) nicht regulär: Die Anzahl der b hängt von der unbegrenzten Anzahl der a ab.` },
+{ level:3, dir:TH, topic:"Regulär oder nicht?",
+  text:`Korrekt geklammerte Ausdrücke wie <span class="re">(()())</span> werden von der Grammatik S → (S)S | λ erzeugt. Beurteile, ob es auch einen regulären Ausdruck für diese Sprache gibt, und vergleiche die Ausdrucksstärke von regulären Ausdrücken und Grammatiken.`,
+  sol:`Es gibt keinen. Die Sprache enthält alle Wörter (ⁿ)ⁿ. Mit dem Schubfach-Argument der aⁿbⁿ-Aufgabe müsste ein endlicher Automat beliebig viele offene Klammern mitzählen. Reguläre Ausdrücke, reguläre Grammatiken und endliche Automaten beschreiben genau die regulären Sprachen. Kontextfreie Grammatiken sind mächtiger, weil Produktionen wie S → (S)S Schachtelung erlauben.` },
+{ level:3, dir:W2R, topic:"Anwendung: Dezimalzahlen",
+  text:`Gib einen regulären Ausdruck für Dezimalzahlen wie <span class="re">12</span>, <span class="re">0.5</span>, <span class="re">3.14</span> an: keine führenden Nullen im ganzzahligen Teil, optional ein Punkt mit mindestens einer Nachkommastelle. Nicht erlaubt sind z.&nbsp;B. <span class="re">012</span>, <span class="re">3.</span> und <span class="re">.5</span>. Gib zusätzlich die Praxis-Schreibweise an.`,
+  sol:`inf-schule: <span class="re">(0+PZ*)(.ZZ*+λ)</span><br>Praxis: <span class="re">(0|[1-9][0-9]*)(\\.[0-9]+)?</span>`,
+  ref:`(0+${P}${Z}*)(.${Z}${Z}*+λ)`, alpha:[".",...DIG] },
+{ level:3, dir:R2W, topic:"Ausdruck → Automat",
+  text:`Konstruiere einen DEA über Σ = {a, b} für <span class="re">L((a+b)*abb)</span>. Gib die Übergangstabelle an und erkläre, was die Zustände „sich merken“.`,
+  sol:`<table class="dea"><tr><th>δ</th><th>a</th><th>b</th></tr><tr><td>→ q0</td><td>q1</td><td>q0</td></tr><tr><td>q1</td><td>q1</td><td>q2</td></tr><tr><td>q2</td><td>q1</td><td>q3</td></tr><tr><td>*q3</td><td>q1</td><td>q0</td></tr></table>
+  q0: kein passendes Ende · q1: endet auf a · q2: endet auf ab · q3: endet auf abb. Ein a führt immer nach q1, weil es der Anfang eines neuen abb sein kann.`,
+  ref:"(a+b)*abb", alpha:AB },
+{ level:3, dir:W2R, topic:"Ausdruck konstruieren",
+  text:`Gib einen regulären Ausdruck für alle Wörter über Σ = {a, b} an, bei denen die Anzahl der a durch 3 teilbar ist (0 ist durch 3 teilbar).`,
+  sol:`<span class="re">(b*ab*ab*a)*b*</span> oder gleichwertig <span class="re">b*(ab*ab*ab*)*</span>.`,
+  ref:"(b*ab*ab*a)*b*", alpha:AB },
+{ level:3, dir:W2R, topic:"Sprachen kombinieren",
+  text:`L₁ = L(a(a+b)*) enthält alle Wörter über {a, b}, die mit a beginnen, L₂ = L(((a+b)(a+b))*) alle Wörter gerader Länge. Gib einen regulären Ausdruck für L₁ ∩ L₂ an und begründe ihn. Warum gibt es keinen Operator für ∩ in regulären Ausdrücken, obwohl der Durchschnitt wieder regulär ist?`,
+  sol:`<span class="re">a(a+b)((a+b)(a+b))*</span>. Das erste Zeichen ist a. Für eine gerade Länge muss mindestens ein weiteres Zeichen folgen, danach beliebig viele Zweierblöcke.<br>Ein Operator ist unnötig: Zu zwei DEA lässt sich ein Produktautomat bauen, der beide gleichzeitig simuliert. Er akzeptiert den Durchschnitt, also gibt es dafür auch einen regulären Ausdruck.`,
+  ref:"a(a+b)((a+b)(a+b))*", alpha:AB },
+];
+
+/* ───── Umwandlung Schreibweise nach inf-schule → JavaScript-RegExp ───── */
+function toRegExp(src) {
+  let out = "";
+  for (const ch of src.replace(/\s+/g, "")) {
+    if (ch === "(") out += "(?:";
+    else if (ch === ")" || ch === "*") out += ch;
+    else if (ch === "+" || ch === "|" || ch === "∪") out += "|";
+    else if (ch === "λ" || ch === "ε") out += "(?:)";
+    else if (ch === "Ø" || ch === "∅") out += "(?!)";
+    else out += ch.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&");
+  }
+  return new RegExp("^(?:" + out + ")$", "u");
+}
+function* words(alpha, maxLen) {
+  yield "";
+  let layer = [""];
+  for (let n = 1; n <= maxLen; n++) {
+    const next = [];
+    for (const w of layer) for (const c of alpha) next.push(w + c);
+    yield* next;
+    layer = next;
+  }
+}
+function maxLenFor(alpha) {
+  let total = 1, n = 0;
+  while (n < 12) { const t = total + Math.pow(alpha.length, n + 1); if (t > 300000) break; total = t; n++; }
+  return n;
+}
+function compare(userSrc, task) {
+  const u = toRegExp(userSrc), r = toRegExp(task.ref), max = maxLenFor(task.alpha);
+  for (const w of words(task.alpha, max)) {
+    const a = u.test(w);
+    if (a !== r.test(w)) return { ok:false, word:w, user:a };
+  }
+  return { ok:true, max };
+}
+const show = w => w === "" ? "λ" : w;
+
+/* ───── Aufbau der Seite ───── */
+const grid = document.getElementById("grid");
+const stars = ["", "★ Grundlagen", "★★ Anwenden", "★★★ Transfer"];
+TASKS.forEach((t, i) => {
+  const el = document.createElement("article");
+  el.className = "task l" + t.level;
+  el.dataset.level = t.level;
+  const hasTester = t.expr || t.ref;
+  el.innerHTML = `
+    <div class="task-head"><h3>Aufgabe ${i + 1}</h3><span class="badge">${stars[t.level]}</span><span class="dir">${t.dir}</span><span class="topic">${t.topic}</span></div>
+    <div class="task-body">${t.text}</div>
+    <div class="actions">
+      <button class="btn-sol">Lösung zeigen</button>
+      ${hasTester ? `<button class="btn-test">${t.ref ? "Ausdruck testen" : "Wort testen"}</button>` : ""}
+    </div>
+    ${hasTester ? `<div class="tester">
+      <label>${t.ref ? "Dein regulärer Ausdruck (+ = oder, λ = leeres Wort):" : "Wort eingeben (leeres Feld = λ):"}</label>
+      <div class="tester-row"><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn-run">Prüfen</button></div>
+      ${t.ref ? `<div class="symbols">${["(", ")", "+", "*", "λ"].map(s => `<button type="button" data-sym="${s}">${s}</button>`).join("")}</div>` : ""}
+      <div class="result"></div>
+    </div>` : ""}
+    <div class="solution"><h4>Lösung</h4>${t.sol}</div>`;
+  grid.appendChild(el);
+
+  el.querySelector(".btn-sol").addEventListener("click", e => {
+    const s = el.querySelector(".solution");
+    s.classList.toggle("show");
+    e.target.textContent = s.classList.contains("show") ? "Lösung verbergen" : "Lösung zeigen";
+  });
+  if (!hasTester) return;
+  const tester = el.querySelector(".tester"), input = tester.querySelector("input"), res = tester.querySelector(".result");
+  el.querySelector(".btn-test").addEventListener("click", () => { tester.classList.toggle("show"); if (tester.classList.contains("show")) input.focus(); });
+  tester.querySelectorAll("[data-sym]").forEach(b => b.addEventListener("click", () => {
+    const s = input.selectionStart ?? input.value.length, e2 = input.selectionEnd ?? s;
+    input.value = input.value.slice(0, s) + b.dataset.sym + input.value.slice(e2);
+    input.focus(); input.setSelectionRange(s + b.dataset.sym.length, s + b.dataset.sym.length);
+  }));
+  const run = () => {
+    res.className = "result";
+    try {
+      if (t.ref) {
+        if (!input.value.trim()) { res.textContent = "Bitte zuerst einen Ausdruck eingeben."; return; }
+        const c = compare(input.value, t);
+        if (c.ok) { res.classList.add("ok"); res.textContent = `✓ Stimmt mit der Musterlösung für alle Wörter bis Länge ${c.max} überein.`; }
+        else { res.classList.add("bad"); res.textContent = c.user
+          ? `✗ Dein Ausdruck beschreibt „${show(c.word)}“, dieses Wort gehört aber nicht zur Sprache.`
+          : `✗ Das Wort „${show(c.word)}“ gehört zur Sprache, wird von deinem Ausdruck aber nicht beschrieben.`; }
+      } else {
+        const w = input.value.replace(/\s+/g, "").replace(/[λε]/g, "");
+        const yes = toRegExp(t.expr).test(w);
+        res.classList.add(yes ? "ok" : "bad");
+        res.textContent = yes ? `✓ „${show(w)}“ gehört zu L(${t.expr}).` : `✗ „${show(w)}“ gehört nicht zu L(${t.expr}).`;
+      }
+    } catch (err) { res.classList.add("bad"); res.textContent = "Der Ausdruck ist nicht korrekt aufgebaut (Klammern oder Operatoren prüfen)."; }
+  };
+  tester.querySelector(".btn-run").addEventListener("click", run);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+});
+
+/* Filter */
+const countEl = document.getElementById("count");
+function applyFilter(f) {
+  let c = 0;
+  grid.querySelectorAll(".task").forEach(el => {
+    const vis = f === "all" || el.dataset.level === f;
+    el.classList.toggle("hidden", !vis); if (vis) c++;
+  });
+  countEl.textContent = c + " Aufgaben";
+}
+document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-filter]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); applyFilter(b.dataset.filter);
+}));
+applyFilter("all");
+
+/* Alle Lösungen */
+let allShown = false;
+document.getElementById("toggleAll").addEventListener("click", e => {
+  allShown = !allShown;
+  grid.querySelectorAll(".solution").forEach(s => s.classList.toggle("show", allShown));
+  grid.querySelectorAll(".btn-sol").forEach(b => b.textContent = allShown ? "Lösung verbergen" : "Lösung zeigen");
+  e.target.textContent = allShown ? "Alle Lösungen verbergen" : "Alle Lösungen zeigen";
+  document.body.classList.toggle("print-solutions", allShown);
+});
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
