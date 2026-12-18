@@ -72,15 +72,40 @@
   .symbols button { min-width: 44px; padding: 6px 10px; font-family: "SF Mono", Menlo, Consolas, monospace; }
   .result { margin-top: 8px; font-size: 15px; }
   .result.ok { color: var(--ok); } .result.bad { color: var(--bad); }
+  .wl-part { margin: 8px 0 4px; }
+  .wl-head { font-weight: 600; margin-top: 6px; }
+  .wl-hint { font-size: 14px; color: var(--muted); }
+  table.wl { border-collapse: collapse; width: 100%; margin: 4px 0; font-size: 15px; }
+  table.wl td { border-bottom: 1px solid var(--line); padding: 4px 6px; vertical-align: middle; }
+  table.wl .wl-nr { width: 2.2em; color: var(--muted); }
+  table.wl .wl-word { width: 34%; }
+  table.wl .wl-word input { width: 100%; min-width: 0; }
+  table.wl .wl-btns { white-space: nowrap; }
+  table.wl .wl-btns button { min-height: 40px; padding: 6px 10px; margin: 2px 4px 2px 0; font-size: 15px; }
+  table.wl .wl-res { font-size: 14px; }
+  table.hist { margin-top: 8px; }
+  .wl-res.ok { color: var(--ok); } .wl-res.bad { color: var(--bad); }
+  .wl-add { min-height: 40px; padding: 6px 12px; font-size: 15px; }
+  .wl-sum { margin-top: 6px; font-size: 14px; color: var(--muted); }
+  @media (max-width: 640px) { table.wl .wl-btns { white-space: normal; } }
   .hidden { display: none !important; }
   footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 30px; }
   @media print {
+    @page { margin: 14mm 12mm; }
     header { background: none; color: #000; padding: 0 0 8px; } header p { color: #333; }
-    .toolbar, .actions, .tester { display: none !important; }
+    .toolbar, .actions, .toolhint, .back { display: none !important; }
+    .tester { display: none !important; }
     .grid { display: block; } .task { break-inside: avoid; margin-bottom: 10px; border-left-width: 4px; }
-    body.print-solutions .solution { display: block; }
-    body:not(.print-solutions) .solution { display: none !important; }
-    body { background: #fff; font-size: 12pt; }
+    .solution { display: none !important; }
+    body.print-solutions .solution { display: block !important; background: #f1f4fa; }
+    body.print-solutions .tester.has-entries { display: block !important; border-style: solid; }
+    .tester .symbols, .tester .tester-row, .tester .result, .wl-add, .wl-run { display: none !important; }
+    .wl-btns button:not(.active) { display: none; }
+    .wl-btns button.active { border: none; padding: 0; min-height: 0; background: none; color: #000; font-weight: 600; }
+    .wl-word input { border: none; padding: 0; min-height: 0; }
+    .wl-part:not(.has-entries), .hist:not(.has-entries) { display: none; }
+    body { background: #fff; font-size: 11pt; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     details.box { break-after: page; }
   }
   .back { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0 4px; color: #c9d1de; font-weight: 600; text-decoration: none; }
@@ -177,7 +202,8 @@
   <span class="count" id="count"></span>
   <span class="spacer"></span>
   <button id="toggleAll">Alle Lösungen zeigen</button>
-  <button id="printBtn">Drucken</button>
+  <button id="printBtn">Aufgaben drucken</button>
+  <button id="printSolBtn">PDF mit Lösungen</button>
 </div>
 
 <p class="src" style="margin-top:-6px">In den Aufgaben gilt die Schreibweise nach inf-schule (<span class="re">+</span> = oder, <span class="re">λ</span> = leeres Wort), sofern nichts anderes angegeben ist. <span class="re">Z</span> steht abkürzend für <span class="re">(0+1+2+3+4+5+6+7+8+9)</span>, <span class="re">P</span> für <span class="re">(1+2+…+9)</span>. Unter „Ausdruck testen“ wird dein eigener Ausdruck mit allen kurzen Wörtern gegen die Musterlösung geprüft (Z und P dort bitte ausschreiben).</p>
@@ -198,24 +224,19 @@ const TASKS = [
 /* ───────────── ★ Grundlagen ───────────── */
 { level:1, dir:R2W, topic:"Wörter prüfen",
   text:`Gegeben ist <span class="re">α = (a+b)c</span>. Entscheide für jedes Wort, ob es zu L(α) gehört: <span class="re">ac</span>, <span class="re">bc</span>, <span class="re">abc</span>, <span class="re">c</span>.`,
-  sol:`<span class="re">ac</span> ja, <span class="re">bc</span> ja, <span class="re">abc</span> nein (aus der Klammer wird nur <em>ein</em> Zeichen gewählt), <span class="re">c</span> nein (die Klammer muss ein Zeichen liefern). L(α) = {ac, bc}.`,
-  expr:"(a+b)c" },
+  sol:`<span class="re">ac</span> ja, <span class="re">bc</span> ja, <span class="re">abc</span> nein (aus der Klammer wird nur <em>ein</em> Zeichen gewählt), <span class="re">c</span> nein (die Klammer muss ein Zeichen liefern). L(α) = {ac, bc}.` },
 { level:1, dir:R2W, topic:"Wörter prüfen",
   text:`Gegeben ist <span class="re">α = ab*</span>. Welche der Wörter <span class="re">a</span>, <span class="re">ab</span>, <span class="re">abbb</span>, <span class="re">b</span>, <span class="re">aba</span> gehören zu L(α)?`,
-  sol:`<span class="re">a</span>, <span class="re">ab</span> und <span class="re">abbb</span>. Der Stern bezieht sich nur auf b. <span class="re">b</span> beginnt nicht mit a, <span class="re">aba</span> hat nach den b noch ein a.`,
-  expr:"ab*" },
+  sol:`<span class="re">a</span>, <span class="re">ab</span> und <span class="re">abbb</span>. Der Stern bezieht sich nur auf b. <span class="re">b</span> beginnt nicht mit a, <span class="re">aba</span> hat nach den b noch ein a.` },
 { level:1, dir:R2W, topic:"Sprache aufzählen",
   text:`Gib alle Wörter der Sprache <span class="re">L((a+b)(a+b))</span> an.`,
-  sol:`{aa, ab, ba, bb}, also alle Wörter der Länge 2 über {a, b}.`,
-  expr:"(a+b)(a+b)" },
+  sol:`{aa, ab, ba, bb}, also alle Wörter der Länge 2 über {a, b}.` },
 { level:1, dir:R2W, topic:"Sprache aufzählen",
   text:`Gib die fünf kürzesten Wörter der Sprache <span class="re">L(a*b)</span> an.`,
-  sol:`b, ab, aab, aaab, aaaab.`,
-  expr:"a*b" },
+  sol:`b, ab, aab, aaab, aaaab.` },
 { level:1, dir:R2W, topic:"Sprache beschreiben",
   text:`Beschreibe <span class="re">L((ab)*)</span> in Worten und gib die vier kürzesten Wörter an. Vergleiche mit <span class="re">L(ab*)</span>.`,
-  sol:`L((ab)*): beliebig viele (auch null) Wiederholungen von ab, also λ, ab, abab, ababab.<br>L(ab*) dagegen: a, ab, abb, abbb. Ohne Klammern wirkt der Stern nur auf das Zeichen direkt davor.`,
-  expr:"(ab)*" },
+  sol:`L((ab)*): beliebig viele (auch null) Wiederholungen von ab, also λ, ab, abab, ababab.<br>L(ab*) dagegen: a, ab, abb, abbb. Ohne Klammern wirkt der Stern nur auf das Zeichen direkt davor.` },
 { level:1, dir:R2W, topic:"Das leere Wort",
   text:`Entscheide jeweils, ob <span class="re">λ</span> zur Sprache gehört:<ol type="a"><li><span class="re">a*b*</span></li><li><span class="re">aa*b*</span></li><li><span class="re">(a+λ)b</span></li><li><span class="re">(a+λ)(b+λ)</span></li><li><span class="re">Ø*</span></li></ol>`,
   sol:`a) ja · b) nein (mindestens ein a) · c) nein (b ist Pflicht) · d) ja · e) ja: Auch Ø* enthält das leere Wort, weil der Stern 0-mal angewendet werden darf. L(Ø*) = {λ}.` },
@@ -224,16 +245,13 @@ const TASKS = [
   sol:`L(a+bc) = {a, bc}, weil die Konkatenation stärker bindet als die Alternative. L((a+b)c) = {ac, bc}.` },
 { level:1, dir:R2W, topic:"Wörter prüfen",
   text:`Gegeben ist <span class="re">α = (0+1)*1</span> über Σ = {0, 1}. Welche der Wörter <span class="re">1</span>, <span class="re">0</span>, <span class="re">101</span>, <span class="re">110</span>, <span class="re">λ</span> gehören zu L(α)? Beschreibe L(α) in Worten.`,
-  sol:`<span class="re">1</span> und <span class="re">101</span>. L(α) enthält alle Binärwörter, die auf 1 enden.`,
-  expr:"(0+1)*1" },
+  sol:`<span class="re">1</span> und <span class="re">101</span>. L(α) enthält alle Binärwörter, die auf 1 enden.` },
 { level:1, dir:R2W, topic:"Sprache aufzählen",
   text:`Gib alle Wörter der Länge 3 aus <span class="re">L(a(a+b)*b)</span> an.`,
-  sol:`<span class="re">aab</span> und <span class="re">abb</span>: erstes Zeichen a, letztes b, dazwischen ein beliebiges Zeichen.`,
-  expr:"a(a+b)*b" },
+  sol:`<span class="re">aab</span> und <span class="re">abb</span>: erstes Zeichen a, letztes b, dazwischen ein beliebiges Zeichen.` },
 { level:1, dir:R2W, topic:"Sprache beschreiben",
   text:`Beschreibe die Sprache <span class="re">L((a+b)*a(a+b)*)</span> über Σ = {a, b} in einem Satz.`,
-  sol:`Alle Wörter über {a, b}, die mindestens ein a enthalten.`,
-  expr:"(a+b)*a(a+b)*" },
+  sol:`Alle Wörter über {a, b}, die mindestens ein a enthalten.` },
 { level:1, dir:R2W, topic:"Mengenschreibweise lesen",
   text:`Gib zu jeder Sprache die drei kürzesten Wörter an:<ol type="a"><li>{aⁿb | n ≥ 0}</li><li>{(ab)ⁿ | n ≥ 1}</li><li>{aⁿbaⁿ | n ≥ 0}</li><li>{0ⁿ1ᵐ | n ≥ 1, m ≥ 2}</li></ol>`,
   sol:`a) b, ab, aab · b) ab, abab, ababab · c) b, aba, aabaa · d) 011, 0011, 0111 (beide haben Länge 4, danach z.&nbsp;B. 00011).` },
@@ -258,8 +276,7 @@ const TASKS = [
   sol:`<span class="re">a*a</span> und <span class="re">aa*</span> beschreiben „mindestens ein a“ (in anderer Schreibweise a⁺). <span class="re">a*</span> und <span class="re">(a+λ)a*</span> beschreiben beide „beliebig viele a, auch keins“.` },
 { level:1, dir:R2W, topic:"Wörter prüfen",
   text:`Gegeben ist <span class="re">α = (x+y)z*</span>. Entscheide für <span class="re">xzzz</span>, <span class="re">yy</span>, <span class="re">z</span> und <span class="re">y</span>, ob sie zu L(α) gehören, und begründe.`,
-  sol:`<span class="re">xzzz</span> ja · <span class="re">yy</span> nein (nur ein Zeichen aus {x, y}) · <span class="re">z</span> nein (x oder y fehlt am Anfang) · <span class="re">y</span> ja (z* 0-mal).`,
-  expr:"(x+y)z*" },
+  sol:`<span class="re">xzzz</span> ja · <span class="re">yy</span> nein (nur ein Zeichen aus {x, y}) · <span class="re">z</span> nein (x oder y fehlt am Anfang) · <span class="re">y</span> ja (z* 0-mal).` },
 
 /* ───────────── ★★ Anwenden ───────────── */
 { level:2, dir:W2R, topic:"Ausdruck konstruieren",
@@ -400,7 +417,7 @@ function toRegExp(src) {
     else if (ch === ")" || ch === "*") out += ch;
     else if (ch === "+" || ch === "|" || ch === "∪") out += "|";
     else if (ch === "λ" || ch === "ε") out += "(?:)";
-    else if (ch === "Ø" || ch === "∅") out += "(?!)";
+    else if (ch === "Ø" || ch === "∅") out += "(?:(?!))";
     else out += ch.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&");
   }
   return new RegExp("^(?:" + out + ")$", "u");
@@ -429,28 +446,143 @@ function compare(userSrc, task) {
   return { ok:true, max };
 }
 const show = w => w === "" ? "λ" : w;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+/* ───── Wortlisten: vorgegebene Wörter entscheiden (given) oder geforderte Wörter eintragen (produce) ───── */
+const WORDS = {
+  1:  [{ expr:"(a+b)c", mode:"given", items:["ac","bc","abc","c"] }],
+  2:  [{ expr:"ab*", mode:"given", items:["a","ab","abbb","b","aba"] }],
+  3:  [{ expr:"(a+b)(a+b)", mode:"produce", count:4, all:true }],
+  4:  [{ expr:"a*b", mode:"produce", count:5, shortest:true }],
+  5:  [{ label:"L((ab)*)", expr:"(ab)*", mode:"produce", count:4, shortest:true },
+       { label:"L(ab*)", expr:"ab*", mode:"produce", count:4, shortest:true }],
+  6:  [{ label:"a) a*b*", expr:"a*b*", mode:"given", items:[""] },
+       { label:"b) aa*b*", expr:"aa*b*", mode:"given", items:[""] },
+       { label:"c) (a+λ)b", expr:"(a+λ)b", mode:"given", items:[""] },
+       { label:"d) (a+λ)(b+λ)", expr:"(a+λ)(b+λ)", mode:"given", items:[""] },
+       { label:"e) Ø*", expr:"Ø*", mode:"given", items:[""] }],
+  7:  [{ label:"L(a+bc)", expr:"a+bc", mode:"produce", count:2, all:true },
+       { label:"L((a+b)c)", expr:"(a+b)c", mode:"produce", count:2, all:true }],
+  8:  [{ expr:"(0+1)*1", mode:"given", items:["1","0","101","110",""] }],
+  9:  [{ expr:"a(a+b)*b", mode:"produce", count:2, len:3, all:true }],
+  10: [{ expr:"(a+b)*a(a+b)*", mode:"produce", count:3, label:"Beispielwörter" }],
+  11: [{ label:"a) {aⁿb | n ≥ 0}", expr:"a*b", mode:"produce", count:3, shortest:true },
+       { label:"b) {(ab)ⁿ | n ≥ 1}", expr:"ab(ab)*", mode:"produce", count:3, shortest:true },
+       { label:"c) {aⁿbaⁿ | n ≥ 0}", fn:w => /^(a*)b\1$/.test(w), alpha:["a","b"], mode:"produce", count:3, shortest:true },
+       { label:"d) {0ⁿ1ᵐ | n ≥ 1, m ≥ 2}", expr:"00*111*", mode:"produce", count:3, shortest:true }],
+  17: [{ expr:"(x+y)z*", mode:"given", items:["xzzz","yy","z","y"] }],
+  36: [{ label:"a) [a-c]x?", expr:"(a+b+c)(x+λ)", mode:"produce", count:2 },
+       { label:"b) (ab)+", expr:"ab(ab)*", mode:"produce", count:2 },
+       { label:"c) [01]*1", expr:"(0+1)*1", mode:"produce", count:2 },
+       { label:"d) a{3}b|c", expr:"aaab+c", mode:"produce", count:2, all:true }],
+};
+
+function partTest(p) {
+  if (p.fn) return p.fn;
+  const re = toRegExp(p.expr);
+  return w => re.test(w);
+}
+function partAlpha(p) {
+  if (p.alpha) return p.alpha;
+  return [...new Set([...p.expr].filter(c => !"()+*λεØ∅|".includes(c)))];
+}
+function maxShortLen(p) {           /* Länge des count-kürzesten Wortes */
+  const test = partTest(p), alpha = partAlpha(p);
+  let found = 0;
+  for (const w of words(alpha, 10)) { if (test(w) && ++found === p.count) return w.length; }
+  return Infinity;
+}
+function langName(p) { return p.label && !/^[a-e]\)|Beispiel/.test(p.label) ? p.label : (p.expr ? `L(${p.expr})` : "die Sprache"); }
+
+function buildWordList(t, n, box) {
+  const parts = WORDS[n];
+  let html = "";
+  parts.forEach((p, k) => {
+    const head = p.label ? `<div class="wl-head">${esc(p.label)}</div>` : "";
+    const hint = p.mode === "given" ? "Entscheide für jedes Wort:" :
+      p.shortest ? `Trage die ${p.count} kürzesten Wörter ein:` :
+      p.all ? `Trage alle ${p.count} gesuchten Wörter ein:` : `Trage ${p.count} Wörter ein:`;
+    html += `<div class="wl-part" data-k="${k}">${head}<div class="wl-hint">${hint}</div><table class="wl"><tbody></tbody></table>
+      ${p.mode === "produce" ? `<button type="button" class="wl-add">+ Zeile</button>` : ""}</div>`;
+  });
+  box.innerHTML = `<label>Lösungsliste (leeres Feld = λ). Jede Prüfung bleibt in ihrer Zeile stehen.</label>${html}<div class="wl-sum"></div>`;
+
+  const update = () => {
+    const done = box.querySelectorAll("tr[data-state]").length;
+    const ok = box.querySelectorAll('tr[data-state="ok"]').length;
+    const total = box.querySelectorAll("tbody tr").length;
+    box.querySelector(".wl-sum").textContent = done ? `Geprüft: ${done} von ${total} Zeilen · richtig: ${ok}` : "";
+  };
+
+  parts.forEach((p, k) => {
+    const partEl = box.querySelector(`.wl-part[data-k="${k}"]`), tb = partEl.querySelector("tbody");
+    const test = partTest(p);
+    let limit = null;
+    const setRow = (tr, ok, msg) => {
+      tr.dataset.state = ok ? "ok" : "bad";
+      const r = tr.querySelector(".wl-res"); r.className = "wl-res " + (ok ? "ok" : "bad"); r.textContent = (ok ? "✓ " : "✗ ") + msg;
+      update();
+    };
+    if (p.mode === "given") {
+      p.items.forEach((w, j) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="wl-nr">${j + 1}.</td><td class="wl-word"><span class="re">${esc(show(w))}</span></td>
+          <td class="wl-btns"><button type="button" data-ans="1">gehört dazu</button><button type="button" data-ans="0">gehört nicht dazu</button></td><td class="wl-res"></td>`;
+        tr.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => {
+          tr.querySelectorAll("[data-ans]").forEach(x => x.classList.toggle("active", x === b));
+          const truth = test(w), said = b.dataset.ans === "1";
+          setRow(tr, truth === said, truth ? `richtig wäre: gehört dazu` : `richtig wäre: gehört nicht dazu`);
+          if (truth === said) tr.querySelector(".wl-res").textContent = "✓ richtig";
+        }));
+        tb.appendChild(tr);
+      });
+    } else {
+      const addRow = () => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="wl-nr">${tb.children.length + 1}.</td><td class="wl-word"><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Wort"></td>
+          <td class="wl-btns"><button type="button" class="wl-run">Prüfen</button></td><td class="wl-res"></td>`;
+        const inp = tr.querySelector("input");
+        const run = () => {
+          const w = inp.value.replace(/\s+/g, "").replace(/[λε]/g, "");
+          inp.value = show(w);
+          if (!test(w)) return setRow(tr, false, `„${show(w)}“ gehört nicht zu ${langName(p)}`);
+          const others = [...tb.querySelectorAll("input")].filter(x => x !== inp).map(x => x.value.replace(/[λε]/g, ""));
+          if (others.includes(w) && [...tb.querySelectorAll("tr")].some(r => r !== tr && r.dataset.state && r.querySelector("input").value.replace(/[λε]/g, "") === w))
+            return setRow(tr, false, `„${show(w)}“ steht schon in einer anderen Zeile`);
+          if (p.len && w.length !== p.len) return setRow(tr, false, `gehört dazu, hat aber nicht die Länge ${p.len}`);
+          if (p.shortest) { if (limit === null) limit = maxShortLen(p);
+            if (w.length > limit) return setRow(tr, false, `gehört dazu, ist aber nicht unter den ${p.count} kürzesten`); }
+          setRow(tr, true, "gehört dazu" + (p.shortest ? " und ist eines der kürzesten" : ""));
+        };
+        tr.querySelector(".wl-run").addEventListener("click", run);
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") { run(); const nx = tr.nextElementSibling; if (nx) nx.querySelector("input").focus(); } });
+        tb.appendChild(tr);
+        return inp;
+      };
+      for (let j = 0; j < p.count; j++) addRow();
+      partEl.querySelector(".wl-add").addEventListener("click", () => { addRow().focus(); update(); });
+    }
+  });
+  update();
+}
 
 /* ───── Aufbau der Seite ───── */
 const grid = document.getElementById("grid");
 const stars = ["", "★ Grundlagen", "★★ Anwenden", "★★★ Transfer"];
 TASKS.forEach((t, i) => {
+  const n = i + 1;
   const el = document.createElement("article");
   el.className = "task l" + t.level;
   el.dataset.level = t.level;
-  const hasTester = t.expr || t.ref;
+  const hasWords = !!WORDS[n], hasTester = hasWords || !!t.ref;
   el.innerHTML = `
-    <div class="task-head"><h3>Aufgabe ${i + 1}</h3><span class="badge">${stars[t.level]}</span><span class="dir">${t.dir}</span><span class="topic">${t.topic}</span></div>
+    <div class="task-head"><h3>Aufgabe ${n}</h3><span class="badge">${stars[t.level]}</span><span class="dir">${t.dir}</span><span class="topic">${t.topic}</span></div>
     <div class="task-body">${t.text}</div>
     <div class="actions">
       <button class="btn-sol">Lösung zeigen</button>
-      ${hasTester ? `<button class="btn-test">${t.ref ? "Ausdruck testen" : "Wort testen"}</button>` : ""}
+      ${hasTester ? `<button class="btn-test">${t.ref ? "Ausdruck testen" : "Wörter prüfen"}</button>` : ""}
     </div>
-    ${hasTester ? `<div class="tester">
-      <label>${t.ref ? "Dein regulärer Ausdruck (+ = oder, λ = leeres Wort):" : "Wort eingeben (leeres Feld = λ):"}</label>
-      <div class="tester-row"><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn-run">Prüfen</button></div>
-      ${t.ref ? `<div class="symbols">${["(", ")", "+", "*", "λ"].map(s => `<button type="button" data-sym="${s}">${s}</button>`).join("")}</div>` : ""}
-      <div class="result"></div>
-    </div>` : ""}
+    ${hasTester ? `<div class="tester"></div>` : ""}
     <div class="solution"><h4>Lösung</h4>${t.sol}</div>`;
   grid.appendChild(el);
 
@@ -460,30 +592,39 @@ TASKS.forEach((t, i) => {
     e.target.textContent = s.classList.contains("show") ? "Lösung verbergen" : "Lösung zeigen";
   });
   if (!hasTester) return;
-  const tester = el.querySelector(".tester"), input = tester.querySelector("input"), res = tester.querySelector(".result");
-  el.querySelector(".btn-test").addEventListener("click", () => { tester.classList.toggle("show"); if (tester.classList.contains("show")) input.focus(); });
+  const tester = el.querySelector(".tester");
+  el.querySelector(".btn-test").addEventListener("click", () => {
+    tester.classList.toggle("show");
+    const f = tester.querySelector("input"); if (tester.classList.contains("show") && f) f.focus();
+  });
+  if (hasWords) { try { buildWordList(t, n, tester); } catch (err) { console.error(err); } return; }
+
+  /* Ausdruck testen: jede Prüfung wird als Zeile in der Liste festgehalten */
+  tester.innerHTML = `<label>Dein regulärer Ausdruck (+ = oder, λ = leeres Wort):</label>
+    <div class="tester-row"><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn-run">Prüfen</button></div>
+    <div class="symbols">${["(", ")", "+", "*", "λ"].map(s => `<button type="button" data-sym="${s}">${s}</button>`).join("")}</div>
+    <div class="result"></div>
+    <table class="wl hist"><tbody></tbody></table>`;
+  const input = tester.querySelector("input"), res = tester.querySelector(".result"), hist = tester.querySelector(".hist tbody");
   tester.querySelectorAll("[data-sym]").forEach(b => b.addEventListener("click", () => {
     const s = input.selectionStart ?? input.value.length, e2 = input.selectionEnd ?? s;
     input.value = input.value.slice(0, s) + b.dataset.sym + input.value.slice(e2);
     input.focus(); input.setSelectionRange(s + b.dataset.sym.length, s + b.dataset.sym.length);
   }));
+  const log = (ok, msg) => {
+    res.className = "result " + (ok ? "ok" : "bad"); res.textContent = (ok ? "✓ " : "✗ ") + msg;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="wl-nr">${hist.children.length + 1}.</td><td class="wl-word"><span class="re">${esc(input.value.trim())}</span></td><td class="wl-res ${ok ? "ok" : "bad"}">${ok ? "✓ " : "✗ "}${esc(msg)}</td>`;
+    hist.appendChild(tr);
+  };
   const run = () => {
-    res.className = "result";
+    if (!input.value.trim()) { res.className = "result"; res.textContent = "Bitte zuerst einen Ausdruck eingeben."; return; }
     try {
-      if (t.ref) {
-        if (!input.value.trim()) { res.textContent = "Bitte zuerst einen Ausdruck eingeben."; return; }
-        const c = compare(input.value, t);
-        if (c.ok) { res.classList.add("ok"); res.textContent = `✓ Stimmt mit der Musterlösung für alle Wörter bis Länge ${c.max} überein.`; }
-        else { res.classList.add("bad"); res.textContent = c.user
-          ? `✗ Dein Ausdruck beschreibt „${show(c.word)}“, dieses Wort gehört aber nicht zur Sprache.`
-          : `✗ Das Wort „${show(c.word)}“ gehört zur Sprache, wird von deinem Ausdruck aber nicht beschrieben.`; }
-      } else {
-        const w = input.value.replace(/\s+/g, "").replace(/[λε]/g, "");
-        const yes = toRegExp(t.expr).test(w);
-        res.classList.add(yes ? "ok" : "bad");
-        res.textContent = yes ? `✓ „${show(w)}“ gehört zu L(${t.expr}).` : `✗ „${show(w)}“ gehört nicht zu L(${t.expr}).`;
-      }
-    } catch (err) { res.classList.add("bad"); res.textContent = "Der Ausdruck ist nicht korrekt aufgebaut (Klammern oder Operatoren prüfen)."; }
+      const c = compare(input.value, t);
+      if (c.ok) log(true, `stimmt mit der Musterlösung für alle Wörter bis Länge ${c.max} überein`);
+      else log(false, c.user ? `beschreibt „${show(c.word)}“, das nicht zur Sprache gehört`
+                             : `„${show(c.word)}“ gehört zur Sprache, wird aber nicht beschrieben`);
+    } catch (err) { log(false, "nicht korrekt aufgebaut (Klammern oder Operatoren prüfen)"); }
   };
   tester.querySelector(".btn-run").addEventListener("click", run);
   input.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
@@ -512,9 +653,35 @@ document.getElementById("toggleAll").addEventListener("click", e => {
   grid.querySelectorAll(".solution").forEach(s => s.classList.toggle("show", allShown));
   grid.querySelectorAll(".btn-sol").forEach(b => b.textContent = allShown ? "Lösung verbergen" : "Lösung zeigen");
   e.target.textContent = allShown ? "Alle Lösungen verbergen" : "Alle Lösungen zeigen";
-  document.body.classList.toggle("print-solutions", allShown);
 });
-document.getElementById("printBtn").addEventListener("click", () => window.print());
+/* Drucken: alle 50 Aufgaben (Filter wird ignoriert). „PDF mit Lösungen“ druckt zusätzlich Musterlösungen
+   und die eigene Lösungsliste (geprüfte Wörter und Ausdrücke) jeder Aufgabe, in der etwas geprüft wurde. */
+function markEntries() {
+  document.querySelectorAll(".tester").forEach(t => {
+    t.querySelectorAll(".wl-part").forEach(p => p.classList.toggle("has-entries", !!p.querySelector("tr[data-state]")));
+    t.querySelectorAll(".hist").forEach(h => h.classList.toggle("has-entries", h.querySelector("tr") !== null));
+    t.classList.toggle("has-entries", !!t.querySelector(".has-entries"));
+  });
+}
+function printAll(withSolutions) {
+  const det = document.querySelector("details.box"), wasOpen = det.open;
+  const hadSol = document.body.classList.contains("print-solutions");
+  det.open = true;
+  grid.querySelectorAll(".task.hidden").forEach(el => el.classList.add("print-tmp"));
+  grid.querySelectorAll(".print-tmp").forEach(el => el.classList.remove("hidden"));
+  markEntries();
+  document.body.classList.toggle("print-solutions", withSolutions);
+  const restore = () => {
+    det.open = wasOpen;
+    grid.querySelectorAll(".print-tmp").forEach(el => { el.classList.add("hidden"); el.classList.remove("print-tmp"); });
+    document.body.classList.toggle("print-solutions", hadSol);
+    window.removeEventListener("afterprint", restore);
+  };
+  window.addEventListener("afterprint", restore);
+  window.print();
+}
+document.getElementById("printBtn").addEventListener("click", () => printAll(false));
+document.getElementById("printSolBtn").addEventListener("click", () => printAll(true));
 </script>
 </body>
 </html>
