@@ -1309,7 +1309,15 @@ const KURS = {
       tipp: "Folge dem Weg von Programm aus. An welcher Stelle geht es nicht weiter?"
     },
     {
-      id: "m3-4", typ: "offen", titel: "Aufgabe 3.4: Grenzen unserer Turtle-Sprache",
+      id: "m3-4f", typ: "offen", titel: "Aufgabe 3.4: Frohlocken",
+      aufgabe: "Die „himmlische Sprache“ <b>Frohlocken</b> ist durch die Syntaxdiagramme unten festgelegt. <b>Bilde mindestens vier verschiedene Wörter</b>, darunter ein möglichst kurzes und eines mit zwei Punkten. Prüfe sie rechts.",
+      diagramme: `Frohlocken ::= (HosiannaSingen ".")+
+HosiannaSingen ::= ("ha"+ "l" "le"+)? "lu" "u"? "ja"`,
+      tipp: "Der ganze vordere Teil von HosiannaSingen lässt sich überspringen. Was bleibt dann übrig?",
+      loesung: `<p>Zum Beispiel:</p><ul><li><code>luja.</code> – das kürzeste Wort (vorderer Teil übersprungen, kein u)</li><li><code>halleluja.</code></li><li><code>hahahalleleluuja.</code> – ha und le wiederholt, mit u</li><li><code>halleluja.luuja.</code> – zweimal HosiannaSingen, also zwei Punkte</li></ul><p>Jedes Wort endet mit einem Punkt, und vor jedem Punkt steht <code>ja</code>.</p><p class="klein">Quelle: inf-schule.de, Übung 1 (nach Bundeswettbewerb Informatik 1990), CC BY-SA 4.0.</p>`
+    },
+    {
+      id: "m3-4", typ: "offen", titel: "Aufgabe 3.5: Grenzen unserer Turtle-Sprache",
       aufgabe: "Java würde <code>turtle.forward( 100 );</code> und <code>turtle.forward(2.5);</code> übersetzen, unsere Turtle-Sprache nicht. <b>Nenne drei weitere Unterschiede zwischen Java und der Turtle-Sprache</b> und gib je ein Beispielwort an.",
       diagramme: TURTLE, spalten: TSP,
       tipp: "Denke an Variablen, Rechenausdrücke, Schleifen und andere Methoden der Turtle.",
