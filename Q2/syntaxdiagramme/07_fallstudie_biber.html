@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Syntaxdiagramme</title>
+<style>
+:root{--blau:#3F7FC1;--orange:#E07B2E;--ink:#111418;--muted:#4d5560;--def:#E6E6E6;--box:#E4E4E4;--hi:#FFD60A;
+  --btn:#2F6AA8;--ok:#1B7F3B;--bad:#B3341F;--okbg:#e3f3e6;--badbg:#fbe3de;--expert:#6b3fa0;--sel:#1a6fd0}
+*{box-sizing:border-box}
+html{position:fixed;inset:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#d5d9de;color:var(--ink);
+  font-family:-apple-system,'Segoe UI',Arial,'Liberation Sans',sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.mono,code{font-family:Menlo,Consolas,'Liberation Mono',monospace}
+code{font-size:.95em;background:#f1f2f4;padding:0 3px;border-radius:3px;white-space:pre}
+.wrap{position:absolute;left:0;top:0;width:1180px;height:820px;background:var(--blau);border-radius:14px;transform-origin:0 0;overflow:hidden}
+.wrap.orange{background:var(--orange)}
+.kopf{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;color:#fff;font-size:15px}
+.karte{position:absolute;top:34px;left:14px;right:14px;bottom:14px;background:#fff;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
+.inhalt{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 20px 6px}
+.nav{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-top:1px solid #dde1e6}
+.nav .mitte{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:var(--muted)}
+.punkte{display:flex;gap:5px}
+.punkte i{width:9px;height:9px;border-radius:50%;background:#cfd4da;display:block}
+.punkte i.th{border-radius:2px}
+.punkte i.erl{background:#9cc3a5}
+.punkte i.akt{background:var(--ink)}
+.nb{min-height:44px;min-width:120px;border:1px solid #8a9099;border-radius:10px;background:#fff;font-size:16px;font-weight:600}
+.nb:disabled{opacity:.35}
+h1{font-size:24px;text-align:center;margin:2px 0 8px;line-height:1.2}
+.badge{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--expert);border-radius:20px;padding:2px 10px;vertical-align:middle;margin-left:8px}
+.badge.typ{background:#7b8490}
+.def{background:var(--def);padding:8px 14px;font-size:19px;line-height:1.32;border-radius:4px}
+.aufg{background:var(--def);padding:7px 14px;font-size:17px;line-height:1.32;border-radius:4px}
+.haupt{flex:1;min-height:0;display:flex;gap:16px;margin-top:10px}
+.links{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.rechts{width:370px;flex:none;display:flex;flex-direction:column;gap:7px;border-left:1px solid #ccd1d7;padding-left:14px;min-height:0;overflow:hidden}
+.rechts.breit{width:430px}
+.rechts.schmal{width:300px}
+.t2{font-weight:700;font-size:17px;margin:0}
+.txt{font-size:17px;line-height:1.35}
+.txt p{margin:0 0 8px}
+.txt ul,.txt ol{margin:0 0 8px;padding-left:22px}
+.txt li{margin-bottom:3px}
+.klein{font-size:14px;color:var(--muted)}
+/* Diagramme */
+.diag{flex:1;min-height:0;display:flex;gap:18px;align-items:flex-start;justify-content:center;overflow:hidden;position:relative}
+.diag .spalte{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+svg.sd{display:block;overflow:visible}
+svg.sd .ln{fill:none;stroke:#333;stroke-width:1.6}
+svg.sd .pfk{fill:#333}
+svg.sd .dot{fill:#333}
+svg.sd .hit{fill:transparent;stroke:none}
+svg.sd .bx rect{stroke:#222;stroke-width:1.5;fill:#fff}
+svg.sd .bx.term rect{fill:#fff}
+svg.sd .bx.nt rect{fill:#E4E4E4}
+svg.sd text{font-size:16px}
+svg.sd .tt{font-family:Menlo,Consolas,'Liberation Mono',monospace;font-weight:600;font-size:17px;text-anchor:middle}
+svg.sd .tn{font-weight:600;text-anchor:middle}
+svg.sd .dn{font-weight:700;font-size:17px;fill:#111}
+svg.sd .dn.mark{fill:#B05A00}
+svg.sd .bx.besucht rect{fill:#d9efdc}
+svg.sd .bx.innen rect{fill:#ffe9b3;stroke:#c98a00;stroke-width:2.5}
+svg.sd .bx.akt rect{fill:var(--hi);stroke:#8a6d00;stroke-width:3}
+svg.sd .bx.fehl rect{fill:#f6cfc6;stroke:var(--bad);stroke-width:3}
+svg.sd .bx.sel rect{stroke:var(--sel);stroke-width:3.5;stroke-dasharray:6 3}
+svg.sd .bx.hint rect{fill:#bfe0ff}
+.klickbar svg.sd .bx{cursor:pointer}
+/* Wort testen / Weg */
+input.t,textarea.t{font-family:Menlo,Consolas,'Liberation Mono',monospace;font-size:17px;border:1px solid #8a9099;border-radius:6px;padding:6px 10px;width:100%}
+input.t{min-height:44px}
+textarea.t{resize:none;line-height:1.35}
+textarea.notiz{font-family:inherit;font-size:16px}
+.zeile{display:flex;gap:6px;align-items:center}
+.b{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #8a9099;border-radius:8px;background:#fff;font-size:16px}
+.b.p{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.b.k{min-height:40px;font-size:15px;padding:0 9px}
+.b:disabled{opacity:.4}
+.erg{font-size:16px;font-weight:700;min-height:22px;line-height:1.3}
+.erg.ok{color:var(--ok)} .erg.bad{color:var(--bad)}
+.wort{font-family:Menlo,Consolas,'Liberation Mono',monospace;font-size:20px;min-height:32px;padding:3px 6px;border-radius:6px;background:#f4f5f7;letter-spacing:1px;white-space:pre-wrap;word-break:break-all}
+.wort span.v{background:#d9efdc}
+.wort span.a{background:var(--hi)}
+.wort span.f{background:#f6cfc6;box-shadow:inset 0 -3px 0 var(--bad)}
+.status{font-size:15px;min-height:40px;line-height:1.3;color:#222}
+.bsp{display:flex;flex-wrap:wrap;gap:6px}
+.bsp button{min-height:40px;border:1px solid #8a9099;border-radius:8px;background:#fff;padding:0 10px;font-family:Menlo,Consolas,monospace;font-size:15px}
+.wahl button{max-width:100%;word-break:break-all;text-align:left;white-space:normal}
+.bsp button.akt{box-shadow:inset 0 0 0 3px var(--hi)}
+/* Quiz */
+.qliste{display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.qz{display:flex;align-items:center;gap:6px;border:1px solid #c5cad1;border-radius:8px;padding:2px 6px;min-height:46px}
+.qz .w{flex:1;font-family:Menlo,Consolas,monospace;font-size:16px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.qz .lab{font-family:inherit;font-weight:700;margin-right:6px}
+.qz .ja,.qz .nein{min-width:44px;min-height:40px;border-radius:8px;border:1px solid #8a9099;background:#fff;font-weight:700;font-size:18px}
+.qz.richtig{background:var(--okbg);border-color:#8fc39a}
+.qz.falsch{background:var(--badbg);border-color:#e0a294}
+.qz .gew{box-shadow:inset 0 0 0 3px #333}
+.qz .weg{min-height:40px;border:none;background:none;color:var(--btn);font-size:14px;text-decoration:underline}
+.warum{font-size:14px;color:#333;margin:-2px 0 2px 8px;line-height:1.3}
+.punkte2{font-weight:700;font-size:16px}
+/* Matrix */
+table.mx{border-collapse:collapse;font-size:16px}
+table.mx th,table.mx td{border:1px solid #888;padding:0;text-align:center;min-width:64px;height:44px}
+table.mx th{background:#E4E4E4;padding:0 10px}
+table.mx td.w{font-family:Menlo,Consolas,monospace;padding:0 12px;text-align:left}
+table.mx td button{width:100%;height:44px;border:none;background:none;font-size:20px;font-weight:700}
+table.mx td.richtig{background:var(--okbg)} table.mx td.falsch{background:var(--badbg)}
+/* Abstimmung */
+.ab{display:flex;align-items:center;gap:8px;border:1px solid #c5cad1;border-radius:8px;padding:3px 8px;min-height:50px}
+.ab .w{flex:1;font-family:Menlo,Consolas,monospace;font-size:18px;white-space:pre}
+.ab button{min-height:42px;min-width:110px;border-radius:8px;border:1px solid #8a9099;background:#fff;font-size:15px}
+.ab button.gew{box-shadow:inset 0 0 0 3px #333;font-weight:700}
+.ab .aufl{font-size:14px;flex-basis:100%;padding:0 0 4px 4px}
+.ab{flex-wrap:wrap}
+.ab.richtig{background:var(--okbg)} .ab.falsch{background:var(--badbg)}
+/* Klappen */
+.klappe{border:1px solid #c5cad1;border-radius:8px;padding:6px 10px;font-size:16px;line-height:1.35;background:#fafbfc}
+.klappe b.k{color:var(--orange)}
+.loesung{border:2px solid var(--orange);border-radius:8px;padding:8px 12px;font-size:16px;line-height:1.38;background:#fff8f2;overflow:auto}
+.loesung p{margin:0 0 6px}
+.loesung ul{margin:0 0 6px;padding-left:20px}
+/* Baukasten */
+.editor{flex:1;min-height:0;border:1px solid #c5cad1;border-radius:8px;position:relative;overflow:hidden;background:#fff}
+.editor .diag{position:absolute;inset:6px}
+.werkzeug{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.werkzeug .b{min-height:42px;font-size:14px;padding:0 8px}
+.werkzeug input.t{width:150px;min-height:42px;font-size:16px}
+.seg{display:inline-flex;border:1px solid #8a9099;border-radius:8px;overflow:hidden}
+.seg button{min-height:42px;border:none;background:#fff;padding:0 8px;font-size:14px}
+.seg button.an{background:#333;color:#fff}
+.auswahl{font-size:14px;color:var(--muted);min-height:18px}
+.ergliste{font-size:15px;line-height:1.35;overflow:auto;flex:1;min-height:0}
+.ergliste table{border-collapse:collapse;width:100%}
+.ergliste td,.ergliste th{border-bottom:1px solid #e1e4e8;padding:2px 4px;text-align:left}
+.ergliste td.m{font-family:Menlo,Consolas,monospace}
+.gut{color:var(--ok);font-weight:700} .schlecht{color:var(--bad);font-weight:700}
+.fehlerbox{color:var(--bad);font-size:14px}
+.reiter{display:flex;gap:4px}
+.reiter button{min-height:40px;border:1px solid #8a9099;border-radius:8px 8px 0 0;background:#f2f3f5;padding:0 12px;font-size:15px}
+.reiter button.an{background:#fff;font-weight:700;border-bottom-color:#fff}
+/* Wegbeschreibung */
+.wegliste{font-size:14px;line-height:1.35;overflow:auto;flex:1;min-height:0;border:1px solid #e1e4e8;border-radius:6px;padding:4px 8px}
+.wegliste div.in{color:#8a5a00} .wegliste div.out{color:#7b8490}
+/* MC */
+.mc{display:flex;flex-direction:column;gap:5px;overflow:auto}
+.mcf{border:1px solid #c5cad1;border-radius:8px;padding:4px 10px}
+.mcf .f{font-weight:600;font-size:16px;margin-bottom:3px}
+.mcf .opts{display:flex;flex-wrap:wrap;gap:6px}
+.mcf .opts button{min-height:40px;border:1px solid #8a9099;border-radius:8px;background:#fff;padding:0 10px;font-size:15px}
+.mcf .opts button.richtig{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.mcf .opts button.falsch{background:var(--badbg);border-color:var(--bad)}
+.mcf .erk{font-size:14px;margin-top:4px}
+.uebersicht{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.uebersicht a{display:block;border:2px solid var(--blau);border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none;min-height:44px}
+.uebersicht a b{font-size:18px}
+.uebersicht a span{display:block;font-size:15px;color:var(--muted);margin-top:3px}
+.uebersicht a span.badge{display:inline-block;color:#fff;margin-top:0}
+.uebersicht a.exp{border-color:var(--expert)}
+.quelle{font-size:12px;color:#7b8490;text-align:right}
+.hoch{position:fixed;left:0;right:0;bottom:0;background:#222;color:#fff;font-size:14px;text-align:center;padding:4px;display:none}
+@media (orientation:portrait){.hoch{display:block}}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="kopf"><span id="kopfL">Informatik – Syntaxdiagramme</span><span>Formale Sprachen und Automaten (Q2)</span></div>
+  <div class="karte">
+    <div class="inhalt" id="inhalt"></div>
+    <div class="nav"><button class="nb" id="zur">◀ zurück</button><div class="mitte"><span id="info"></span><span class="punkte" id="punkte"></span></div><button class="nb" id="vor">weiter ▶</button></div>
+  </div>
+</div>
+<div class="hoch">iPad bitte quer halten</div>
+<script>
+"use strict";
+/* ===== Kern: Syntaxdiagramme parsen, zeichnen, Wörter prüfen, Wörter erzeugen ===== */
+const SD = (() => {
+  let idz = 0;
+  const neueId = () => "e" + (++idz);
+
+  /* ---------- Parser für die Textform (EBNF) ----------
+     Name ::= Ausdruck      Alternativen |   Gruppen ( )   ? optional   * beliebig oft   + mindestens einmal
+     Terminale in "…", Zeichenbereiche [a-z0-9], leeres Wort λ */
+  function parse(text) {
+    const defs = [], fehler = [];
+    const zeilen = text.split(/\n/);
+    let akt = null;
+    for (let i = 0; i < zeilen.length; i++) {
+      const z = zeilen[i].replace(/\s+$/, "");
+      if (!z.trim() || z.trim().startsWith("#")) continue;
+      const m = z.match(/^\s*([A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*)\s*(::=|=|→|->)\s*(.*)$/);
+      if (m) { akt = { name: m[1], src: m[3], zeile: i + 1 }; defs.push(akt); }
+      else if (akt) akt.src += " " + z.trim();
+      else fehler.push(`Zeile ${i + 1}: Es fehlt „Name ::=“.`);
+    }
+    const G = {}, ordnung = [];
+    for (const d of defs) {
+      try {
+        const ast = parseAusdruck(d.src);
+        if (G[d.name]) throw new Error(`Diagramm „${d.name}“ ist doppelt definiert.`);
+        G[d.name] = ast; ordnung.push(d.name);
+      } catch (e) { fehler.push(`${d.name} (Zeile ${d.zeile}): ${e.message}`); }
+    }
+    return { G, ordnung, fehler };
+  }
+
+  function parseAusdruck(src) {
+    let i = 0;
+    const ws = () => { while (i < src.length && /\s/.test(src[i])) i++; };
+    function alt() {
+      const a = [seq()];
+      ws();
+      while (src[i] === "|") { i++; a.push(seq()); ws(); }
+      return a.length === 1 ? a[0] : { k: "alt", a };
+    }
+    function seq() {
+      const a = [];
+      for (;;) {
+        ws();
+        if (i >= src.length || src[i] === "|" || src[i] === ")") break;
+        a.push(post());
+      }
+      return { k: "seq", a };
+    }
+    function post() {
+      let n = atom();
+      for (;;) {
+        ws();
+        const c = src[i];
+        if (c === "?") { i++; n = { k: "opt", a: n }; }
+        else if (c === "*") { i++; n = { k: "star", a: n }; }
+        else if (c === "+") { i++; n = { k: "plus", a: n }; }
+        else break;
+      }
+      return n;
+    }
+    function atom() {
+      ws();
+      const c = src[i];
+      if (c === '"' || c === "'" || c === "“" || c === "„") {
+        const zu = c === "„" ? "“" : c === "“" ? "”" : c;
+        const j = src.indexOf(zu, i + 1);
+        const j2 = (c === "„" || c === "“") && j < 0 ? src.indexOf('"', i + 1) : j;
+        if (j2 < 0) throw new Error("Anführungszeichen wird nicht geschlossen.");
+        const v = src.slice(i + 1, j2); i = j2 + 1;
+        if (!v.length) throw new Error("Leeres Terminal \"\" – für das leere Wort λ schreiben.");
+        return { k: "t", v };
+      }
+      if (c === "λ" || c === "ε") { i++; return { k: "seq", a: [] }; }
+      if (c === "(") {
+        i++; const n = alt(); ws();
+        if (src[i] !== ")") throw new Error("Klammer „(“ wird nicht geschlossen.");
+        i++; return n.k === "seq" && n.a.length === 1 ? n.a[0] : n;
+      }
+      if (c === "[") {
+        const j = src.indexOf("]", i + 1);
+        if (j < 0) throw new Error("Zeichenbereich „[“ wird nicht geschlossen.");
+        const inhalt = src.slice(i + 1, j); i = j + 1;
+        const r = [];
+        for (let k = 0; k < inhalt.length; k++) {
+          if (inhalt[k + 1] === "-" && k + 2 < inhalt.length) { r.push([inhalt[k], inhalt[k + 2]]); k += 2; }
+          else r.push([inhalt[k], inhalt[k]]);
+        }
+        return { k: "c", r };
+      }
+      const m = src.slice(i).match(/^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*/);
+      if (m) { i += m[0].length; return { k: "n", v: m[0] }; }
+      if (c === undefined) throw new Error("Ausdruck endet unerwartet.");
+      throw new Error(`Unerwartetes Zeichen „${c}“. Terminale gehören in Anführungszeichen.`);
+    }
+    const n = alt(); ws();
+    if (i < src.length) throw new Error(src[i] === ")" ? "Zu viele „)“." : `Unerwartetes Zeichen „${src[i]}“.`);
+    return n.k === "seq" ? n : { k: "seq", a: [n] };
+  }
+
+  /* Ids vergeben (für Hervorhebung) – jeder Rahmen bekommt eine eindeutige Id */
+  function ids(G) {
+    for (const name in G) (function geh(n) {
+      n.id = neueId();
+      if (n.a) Array.isArray(n.a) ? n.a.forEach(geh) : geh(n.a);
+    })(G[name]);
+    return G;
+  }
+
+  /* ---------- Textform zurückschreiben ---------- */
+  function text(n, oben) {
+    switch (n.k) {
+      case "t": return '"' + n.v + '"';
+      case "n": return n.v;
+      case "c": return "[" + n.r.map(([a, b]) => a === b ? a : a + "-" + b).join("") + "]";
+      case "seq": {
+        if (!n.a.length) return "λ";
+        const s = n.a.map(x => text(x, n.a.length > 1 ? "seq" : oben)).join(" ");
+        return oben === "post" || (oben === "seq" && n.a.length > 1) ? "(" + s + ")" : s;
+      }
+      case "alt": { const s = n.a.map(x => text(x, "alt")).join(" | "); return oben ? "(" + s + ")" : s; }
+      case "opt": return text(n.a, "post") + "?";
+      case "star": return text(n.a, "post") + "*";
+      case "plus": return text(n.a, "post") + "+";
+    }
+  }
+  const zuText = (G, ordnung) => (ordnung || Object.keys(G)).map(nm => nm + " ::= " + text(G[nm], null)).join("\n");
+
+  /* ---------- Zeichnen (Railroad-Layout) ---------- */
+  const BH = 32, R = 10, AR = 20, GAP = 16, V = 10;
+  let ctx = null;
+  function breite(s, mono) {
+    if (!ctx) ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = mono ? "600 17px Menlo, Consolas, 'Liberation Mono', monospace" : "600 16px -apple-system, 'Segoe UI', Arial, sans-serif";
+    return ctx.measureText(s).width;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const zeigeT = v => v.replace(/ /g, "␣");
+  const klasseText = r => r.map(([a, b]) => a === b ? a : a + "…" + b).join(" ");
+
+  function hl(x1, x2, y, pfeil, klasse) {
+    if (x2 - x1 < 0.5) return "";
+    if (pfeil && x2 - x1 >= 14) {
+      const m = (x1 + x2) / 2;
+      return `<path class="ln${klasse || ""}" d="M${x1} ${y}H${m}H${x2}" marker-mid="url(#pf)"/>`;
+    }
+    return `<path class="ln${klasse || ""}" d="M${x1} ${y}H${x2}"/>`;
+  }
+
+  const pfeil = (x, y, r) => `<path class="pfk" d="M${x + 5 * r} ${y}L${x - 4 * r} ${y - 4.5}L${x - 4 * r} ${y + 4.5}z"/>`;
+  function lay(n) {
+    switch (n.k) {
+      case "t": case "n": case "c": {
+        const lab = n.k === "t" ? zeigeT(n.v) : n.k === "n" ? n.v : klasseText(n.r);
+        const w = Math.max(BH + 4, breite(lab, n.k !== "n") + (n.k === "n" ? 24 : 26));
+        return { w, up: BH / 2, down: BH / 2, draw(o, x, y) {
+          const cls = n.k === "n" ? "nt" : "term";
+          o.push(`<g class="bx ${cls}" data-id="${n.id}"><path class="hit" d="M${x - 5} ${y - BH / 2 - 7}h${w + 10}v${BH + 14}h${-w - 10}z"/><rect x="${x}" y="${y - BH / 2}" width="${w}" height="${BH}" rx="${n.k === "n" ? 3 : BH / 2}"/>` +
+            `<text x="${x + w / 2}" y="${y + 6}" class="${n.k === "n" ? "tn" : "tt"}">${esc(lab)}</text></g>`);
+        } };
+      }
+      case "seq": {
+        if (!n.a.length) return { w: GAP * 2, up: 4, down: 4, draw(o, x, y) { o.push(hl(x, x + GAP * 2, y, true)); o.push(`<g class="leer" data-id="${n.id}"><rect x="${x}" y="${y - 8}" width="${GAP * 2}" height="16" fill="transparent"/></g>`); } };
+        const L = n.a.map(lay);
+        const w = L.reduce((s, l) => s + l.w, 0) + GAP * (L.length - 1);
+        return { w, up: Math.max(...L.map(l => l.up)), down: Math.max(...L.map(l => l.down)), draw(o, x, y) {
+          let cx = x;
+          L.forEach((l, i) => { if (i) { o.push(hl(cx, cx + GAP, y, true)); cx += GAP; } l.draw(o, cx, y); cx += l.w; });
+        } };
+      }
+      case "alt": {
+        const L = n.a.map(lay);
+        const mw = Math.max(...L.map(l => l.w));
+        const w = mw + 2 * (AR + GAP);
+        const ys = [0];
+        for (let i = 1; i < L.length; i++) ys.push(ys[i - 1] + L[i - 1].down + V + L[i].up);
+        return { w, up: L[0].up, down: ys[ys.length - 1] + L[L.length - 1].down, draw(o, x, y) {
+          L.forEach((l, i) => {
+            const yi = y + ys[i], xs = x + AR + GAP;
+            if (i === 0) { o.push(hl(x, x + AR, y, false)); o.push(hl(x + AR, xs, y, true)); }
+            else {
+              o.push(`<path class="ln" d="M${x} ${y}a${R} ${R} 0 0 1 ${R} ${R}V${yi - R}a${R} ${R} 0 0 0 ${R} ${R}"/>`);
+              o.push(hl(x + AR, xs, yi, true));
+              o.push(`<path class="ln" d="M${x + w - AR} ${yi}a${R} ${R} 0 0 0 ${R} ${-R}V${y + R}a${R} ${R} 0 0 1 ${R} ${-R}"/>`);
+            }
+            l.draw(o, xs, yi);
+            o.push(hl(xs + l.w, i === 0 ? x + w : x + w - AR, yi, false));
+          });
+        } };
+      }
+      case "plus": {
+        const b = lay(n.a);
+        const w = b.w + 2 * AR, yl = b.down + V + 2;
+        return { w, up: b.up, down: yl, draw(o, x, y) {
+          o.push(hl(x, x + AR, y, false));
+          b.draw(o, x + AR, y);
+          o.push(hl(x + AR + b.w, x + w, y, false));
+          const xa = x + AR, xe = x + AR + b.w, m = (xa + xe) / 2;
+          o.push(`<path class="ln" d="M${xe} ${y}a${R} ${R} 0 0 1 ${R} ${R}V${y + yl - R}a${R} ${R} 0 0 1 ${-R} ${R}H${m}H${xa}a${R} ${R} 0 0 1 ${-R} ${-R}V${y + R}a${R} ${R} 0 0 1 ${R} ${-R}"/>` + pfeil(m, y + yl, -1));
+        } };
+      }
+      case "opt": {
+        const b = lay(n.a);
+        const w = b.w + 2 * AR + 2 * GAP, yb = b.up + V + 2;
+        return { w, up: yb, down: b.down, draw(o, x, y) {
+          o.push(hl(x, x + AR, y, false)); o.push(hl(x + AR, x + AR + GAP, y, true));
+          b.draw(o, x + AR + GAP, y);
+          o.push(hl(x + AR + GAP + b.w, x + w, y, false));
+          const m = x + w / 2;
+          o.push(`<path class="ln" d="M${x} ${y}a${R} ${R} 0 0 0 ${R} ${-R}V${y - yb + R}a${R} ${R} 0 0 1 ${R} ${-R}H${m}H${x + w - AR}a${R} ${R} 0 0 1 ${R} ${R}V${y - R}a${R} ${R} 0 0 0 ${R} ${R}"/>` + pfeil(m, y - yb, 1));
+        } };
+      }
+      case "star": return lay({ k: "opt", a: { k: "plus", a: n.a } });
+    }
+  }
+
+  /* Ein Diagramm als SVG; liefert {svg, w, h} */
+  function svg(name, n, opt) {
+    opt = opt || {};
+    const L = lay(n), o = [];
+    const top = 30, x0 = 14;
+    const y = top + L.up + 6;
+    o.push(`<path class="ln" d="M${x0} ${y}H${x0 + 22}" marker-end="url(#pf)"/>`);
+    L.draw(o, x0 + 22, y);
+    const xe = x0 + 22 + L.w;
+    o.push(`<path class="ln" d="M${xe} ${y}H${xe + 22}" marker-end="url(#pf)"/>`);
+    o.push(`<circle cx="${x0}" cy="${y}" r="4" class="dot"/><path class="ln" d="M${xe + 26} ${y - 9}V${y + 9}"/>`);
+    const w = xe + 34, h = y + L.down + 10;
+    const kopf = `<text x="4" y="18" class="dn${opt.markiert ? " mark" : ""}" data-diag="${esc(name)}">${esc(name)}${opt.start ? "  (Start)" : ""}</text>`;
+    const def = `<defs><marker id="pf" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="pfk"/></marker></defs>`;
+    return { svg: `<svg class="sd" data-name="${esc(name)}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${def}${kopf}${o.join("")}</svg>`, w, h };
+  }
+
+  /* ---------- Wortprüfung mit Weg ---------- */
+  function pruefe(G, start, w, alleWege) {
+    let schritte = 0, maxFehl = -1, maxOk = 0;
+    const LIMIT = 300000;
+    function* m(n, p, d) {
+      if (++schritte > LIMIT) throw new Error("zu komplex");
+      switch (n.k) {
+        case "t":
+          if (w.startsWith(n.v, p)) { if (p + n.v.length > maxOk) maxOk = p + n.v.length; yield [p + n.v.length, [{ t: "t", id: n.id, a: p, b: p + n.v.length }]]; }
+          else {
+            let k = 0; while (k < n.v.length && w[p + k] === n.v[k]) k++;
+            if (p + k > maxFehl) maxFehl = p + k;
+          }
+          return;
+        case "c": {
+          const ch = w[p];
+          if (ch !== undefined && n.r.some(([a, b]) => ch >= a && ch <= b)) { if (p + 1 > maxOk) maxOk = p + 1; yield [p + 1, [{ t: "t", id: n.id, a: p, b: p + 1 }]]; }
+          else if (p > maxFehl) maxFehl = p;
+          return;
+        }
+        case "n": {
+          const def = G[n.v];
+          if (!def || d > 60) { if (p > maxFehl) maxFehl = p; return; }
+          for (const [q, tr] of m(def, p, d + 1)) yield [q, [{ t: "in", id: n.id, name: n.v }, ...tr, { t: "out", id: n.id, name: n.v }]];
+          return;
+        }
+        case "seq": {
+          const a = n.a;
+          function* s(i, p) {
+            if (i === a.length) { yield [p, []]; return; }
+            for (const [q, t1] of m(a[i], p, d)) for (const [r, t2] of s(i + 1, q)) yield [r, t1.concat(t2)];
+          }
+          yield* s(0, p); return;
+        }
+        case "alt": for (const x of n.a) yield* m(x, p, d); return;
+        case "opt": yield* m(n.a, p, d); yield [p, []]; return;
+        case "plus": case "star": {
+          const body = n.a;
+          function* pl(p) {
+            for (const [q, t1] of m(body, p, d)) {
+              if (q > p) for (const [r, t2] of pl(q)) yield [r, t1.concat(t2)];
+              yield [q, t1];
+            }
+          }
+          yield* pl(p);
+          if (n.k === "star") yield [p, []];
+          return;
+        }
+      }
+    }
+    const wege = [];
+    if (!G[start]) return { ok: false, fehler: `Startdiagramm „${start}“ fehlt.`, wege, fehlerPos: 0 };
+    try {
+      for (const [q, tr] of m(G[start], 0, 0)) {
+        if (q === w.length) { wege.push(tr); if (!alleWege || wege.length >= 20) break; }
+      }
+    } catch (e) { return { ok: false, zuKomplex: true, wege, fehlerPos: -1 }; }
+    let fehlerPos = Math.max(maxFehl, maxOk);
+    return { ok: wege.length > 0, weg: wege[0], wege, fehlerPos, kurz: !wege.length && fehlerPos >= w.length };
+  }
+
+  /* ---------- Wörter erzeugen (bis Länge n, für Sprachvergleich) ---------- */
+  function erzeuge(G, start, maxLen, maxTiefe) {
+    maxTiefe = maxTiefe || 7;
+    const CAP = 3000;
+    const memo = new Map();
+    const kappe = s => { if (s.size <= CAP) return s; return new Set([...s].sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, CAP)); };
+    function kreuz(A, B) { const r = new Set(); for (const a of A) for (const b of B) if (a.length + b.length <= maxLen) { r.add(a + b); if (r.size > CAP * 3) return kappe(r); } return kappe(r); }
+    function g(n, d) {
+      switch (n.k) {
+        case "t": return new Set(n.v.length <= maxLen ? [n.v] : []);
+        case "c": { const s = new Set(); n.r.forEach(([a, b]) => { s.add(a); s.add(b); const m = String.fromCharCode((a.charCodeAt(0) + b.charCodeAt(0)) >> 1); s.add(m); }); return s; }
+        case "n": {
+          if (!G[n.v] || d > maxTiefe) return new Set();
+          const key = n.v + "|" + d;
+          if (memo.has(key)) return memo.get(key);
+          memo.set(key, new Set());
+          const r = g(G[n.v], d + 1); memo.set(key, r); return r;
+        }
+        case "seq": { let r = new Set([""]); for (const x of n.a) { r = kreuz(r, g(x, d)); if (!r.size) break; } return r; }
+        case "alt": { const r = new Set(); n.a.forEach(x => g(x, d).forEach(v => r.add(v))); return kappe(r); }
+        case "opt": { const r = g(n.a, d); r.add(""); return r; }
+        case "plus": case "star": {
+          const B = g(n.a, d); let acc = new Set(B), front = new Set(B);
+          for (let i = 0; i < maxLen && front.size; i++) {
+            const neu = new Set(); for (const x of kreuz(front, B)) if (!acc.has(x)) { neu.add(x); acc.add(x); }
+            front = neu; if (acc.size > CAP) break;
+          }
+          if (n.k === "star") acc.add("");
+          return kappe(acc);
+        }
+      }
+    }
+    return [...g({ k: "n", v: start }, 0)];
+  }
+
+  /* Sprachvergleich: Kandidaten aus beiden Diagrammsätzen + Testwörter, jeweils exakt geprüft */
+  function vergleiche(G1, s1, G2, s2, maxLen, extra) {
+    const kand = new Set([...erzeuge(G1, s1, maxLen), ...erzeuge(G2, s2, maxLen), ...(extra || [])]);
+    // kleine Abwandlungen der erzeugten Wörter dazunehmen
+    const basis = [...kand].slice(0, 400);
+    const zeichen = new Set(); basis.forEach(w => [...w].forEach(c => zeichen.add(c)));
+    for (const w of basis) {
+      if (w.length) { kand.add(w.slice(1)); kand.add(w.slice(0, -1)); kand.add(w + w[w.length - 1]); }
+    }
+    const zuViel = [], zuWenig = [];
+    const sortiert = [...kand].sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
+    for (const w of sortiert) {
+      const a = pruefe(G1, s1, w), b = pruefe(G2, s2, w);
+      if (a.zuKomplex || b.zuKomplex) continue;
+      if (a.ok && !b.ok) zuViel.push(w);
+      if (!a.ok && b.ok) zuWenig.push(w);
+      if (zuViel.length + zuWenig.length > 40) break;
+    }
+    return { gleich: !zuViel.length && !zuWenig.length, zuViel, zuWenig, anzahl: kand.size };
+  }
+
+  function bereite(text) { const p = parse(text); ids(p.G); return p; }
+  const klon = n => JSON.parse(JSON.stringify(n));
+  return { parse, bereite, ids, text, zuText, svg, pruefe, erzeuge, vergleiche, esc, zeigeT, klon, neueId };
+})();
+
+"use strict";
+/* ===== Oberfläche: Karten, Navigation, Kartentypen ===== */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+const esc = SD.esc;
+const zeigeWort = w => w === "" ? "λ" : w.replace(/ /g, "␣");
+const SPEICHER = "sd-lehrgang-";
+const lade = (k, d) => { try { const v = localStorage.getItem(SPEICHER + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const speichere = (k, v) => { try { localStorage.setItem(SPEICHER + k, JSON.stringify(v)); } catch (e) {} };
+
+function fit() {
+  const w = document.documentElement.clientWidth, h = window.innerHeight, s = Math.min(w / 1180, h / 820), wr = $("#wrap");
+  wr.style.transform = "scale(" + s + ")";
+  wr.style.left = Math.max(0, (w - 1180 * s) / 2) + "px"; wr.style.top = Math.max(0, (h - 820 * s) / 2) + "px";
+}
+window.addEventListener("resize", fit);
+window.addEventListener("orientationchange", () => setTimeout(fit, 200));
+if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+
+/* ---------- Diagrammfläche ---------- */
+class DiagFlaeche {
+  constructor(el, G, opts) {
+    this.el = el; this.G = G; this.o = opts || {};
+    this.zeichne();
+  }
+  zeichne() {
+    const G = this.G, o = this.o;
+    const namen = Object.keys(G);
+    let spalten = o.spalten ? o.spalten.map(s => s.filter(n => G[n])) : [namen];
+    const drin = new Set(spalten.flat());
+    const rest = namen.filter(n => !drin.has(n));
+    if (rest.length) spalten[spalten.length - 1] = spalten[spalten.length - 1].concat(rest);
+    spalten = spalten.filter(s => s.length);
+    const teile = spalten.map(sp => sp.map(n => ({ n, ...SD.svg(n, G[n], { start: o.start === n && namen.length > 1 && !o.ohneStart }) })));
+    this.el.innerHTML = "";
+    this.el.classList.toggle("klickbar", !!o.klick);
+    const sps = teile.map(sp => {
+      const d = document.createElement("div"); d.className = "spalte";
+      d.innerHTML = sp.map(t => t.svg).join(""); this.el.appendChild(d); return d;
+    });
+    // einpassen
+    const W = this.el.clientWidth || 700, H = this.el.clientHeight || 500;
+    const gapX = 18 * (teile.length - 1);
+    const breiten = teile.map(sp => Math.max(...sp.map(t => t.w)));
+    const hoehen = teile.map(sp => sp.reduce((s, t) => s + t.h, 0) + 6 * (sp.length - 1));
+    const s = Math.min(o.maxScale || 1.15, (W - gapX) / breiten.reduce((a, b) => a + b, 0), H / Math.max(...hoehen));
+    this.scale = s;
+    sps.forEach((d, i) => $$("svg", d).forEach((svg, j) => {
+      const t = teile[i][j]; svg.setAttribute("width", t.w * s); svg.setAttribute("height", t.h * s);
+    }));
+    if (o.klick) $$(".bx", this.el).forEach(g => g.addEventListener("click", e => { e.stopPropagation(); o.klick(g.dataset.id); }));
+    if (o.klickName) $$(".dn", this.el).forEach(t => { t.style.cursor = "pointer"; t.addEventListener("click", e => { e.stopPropagation(); o.klickName(t.dataset.diag); }); });
+    if (o.klickName) $$(".leer", this.el).forEach(t => t.addEventListener("click", e => { e.stopPropagation(); o.klickName(t.closest("svg").dataset.name); }));
+  }
+  markiere(m) {
+    m = m || {};
+    $$(".bx", this.el).forEach(g => {
+      const id = g.dataset.id;
+      g.classList.toggle("akt", m.akt === id);
+      g.classList.toggle("besucht", !!(m.besucht && m.besucht.has(id)) && m.akt !== id);
+      g.classList.toggle("innen", !!(m.innen && m.innen.includes(id)) && m.akt !== id);
+      g.classList.toggle("fehl", m.fehl === id);
+      g.classList.toggle("sel", !!(m.sel && m.sel.has(id)));
+      g.classList.toggle("hint", m.hint === id);
+    });
+    $$(".dn", this.el).forEach(t => t.classList.toggle("mark", !!(m.diag && m.diag === t.dataset.diag)));
+  }
+}
+
+/* ---------- Wort testen + Weg-Animation ---------- */
+class WortTester {
+  constructor(el, flaeche, G, start, opts) {
+    this.el = el; this.fl = flaeche; this.G = G; this.start = start; this.o = opts || {};
+    el.innerHTML = `
+      <p class="t2">${this.o.titel || "Wort testen"}</p>
+      <div class="zeile"><input class="t" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Wort eingeben (leer = λ)"><button class="b p pr">Prüfen</button></div>
+      ${this.o.beispiele ? `<div class="bsp">${this.o.beispiele.map(w => `<button data-w="${esc(w)}">${esc(zeigeWort(w))}</button>`).join("")}</div>` : ""}
+      <div class="erg"></div>
+      <div class="wort"></div>
+      <div class="zeile wegk" style="visibility:hidden"><button class="b k" data-s="anf" title="Anfang">⏮</button><button class="b k" data-s="zur" title="Schritt zurück">◀</button><button class="b k" data-s="vor" title="Schritt vor">▶</button><button class="b k" data-s="play">Abspielen</button><button class="b k" data-s="end" title="Ende">⏭</button></div>
+      <div class="status"></div>`;
+    this.inp = $("input", el);
+    $(".pr", el).onclick = () => this.teste(this.inp.value);
+    this.inp.addEventListener("keydown", e => { if (e.key === "Enter") this.teste(this.inp.value); });
+    $$(".bsp button", el).forEach(b => b.onclick = () => { this.inp.value = b.dataset.w; this.teste(b.dataset.w); });
+    $$(".wegk button", el).forEach(b => b.onclick = () => this.steuer(b.dataset.s));
+  }
+  setzeG(G, start) { this.G = G; this.start = start; }
+  teste(w, still) {
+    this.stopp();
+    this.w = w;
+    $$(".bsp button", this.el).forEach(b => b.classList.toggle("akt", b.dataset.w === w));
+    const r = SD.pruefe(this.G, this.start, w);
+    this.r = r;
+    const e = $(".erg", this.el);
+    if (r.zuKomplex) { e.className = "erg bad"; e.textContent = "Prüfung abgebrochen (zu viele Wege)."; return; }
+    if (r.ok) {
+      e.className = "erg ok"; e.textContent = `✓ „${zeigeWort(w)}“ gehört zur Sprache.`;
+      this.schritte = r.weg; this.k = -1;
+      $(".wegk", this.el).style.visibility = "visible";
+      this.zeige();
+      $(".status", this.el).textContent = "Mit ▶ (Schritt) oder „Abspielen“ den Weg durch die Diagramme verfolgen.";
+      if (this.o.autoplay && !still) this.steuer("play");
+    } else {
+      e.className = "erg bad";
+      e.textContent = `✗ „${zeigeWort(w)}“ gehört nicht zur Sprache.`;
+      $(".wegk", this.el).style.visibility = "hidden";
+      const p = r.fehlerPos;
+      const chars = [...w];
+      $(".wort", this.el).innerHTML = w === "" ? "λ" : chars.map((c, i) => `<span class="${i < p ? "v" : i === p ? "f" : ""}">${esc(c === " " ? "␣" : c)}</span>`).join("") + (r.kurz ? '<span class="f"> </span>' : "");
+      $(".status", this.el).textContent = w === "" ? "Das leere Wort führt nicht vom Eingang zum Ausgang." :
+        r.kurz ? "Das Wort ist zu Ende, aber der Weg erreicht den Ausgang nicht – es fehlt noch etwas." :
+        `Ab dem rot markierten Zeichen gibt es keinen passenden Weg mehr.`;
+      this.fl.markiere({});
+    }
+  }
+  zustand(k) {
+    const besucht = new Set(), innen = []; let akt = null, bis = 0, txt = "", diag = this.start;
+    for (let i = 0; i <= k; i++) {
+      const s = this.schritte[i];
+      if (s.t === "t") { if (i < k) besucht.add(s.id); bis = s.b; }
+      if (s.t === "in") innen.push(s.id);
+      if (s.t === "out") innen.pop();
+    }
+    const s = this.schritte[k];
+    if (s) {
+      akt = s.id;
+      if (s.t === "t") txt = `Terminal „${zeigeWort(this.w.slice(s.a, s.b))}“ wird ins Wort übernommen.`;
+      if (s.t === "in") { txt = `Nichtterminal ${s.name}: Sprung in das Diagramm „${s.name}“.`; diag = s.name; }
+      if (s.t === "out") { txt = `Diagramm „${s.name}“ ist am Ausgang – zurück hinter den Rahmen ${s.name}.`; }
+    }
+    return { besucht, innen, akt, bis, txt, aktT: s && s.t === "t" ? s : null, diag };
+  }
+  zeige() {
+    const z = this.zustand(this.k), w = this.w;
+    this.fl.markiere({ akt: z.akt, besucht: z.besucht, innen: z.innen, diag: z.diag });
+    $(".wort", this.el).innerHTML = w === "" ? "λ" : [...w].map((c, i) => `<span class="${z.aktT && i >= z.aktT.a && i < z.aktT.b ? "a" : i < z.bis ? "v" : ""}">${esc(c === " " ? "␣" : c)}</span>`).join("");
+    const ende = this.k >= this.schritte.length - 1;
+    $(".status", this.el).textContent = this.k < 0 ? "Start am Eingang des Diagramms „" + this.start + "“." :
+      z.txt + (ende ? " Ausgang erreicht: Das Wort gehört zur Sprache." : "");
+  }
+  steuer(s) {
+    if (!this.schritte) return;
+    if (s !== "play") this.stopp();
+    const n = this.schritte.length;
+    if (s === "anf") this.k = -1;
+    if (s === "zur") this.k = Math.max(-1, this.k - 1);
+    if (s === "vor") this.k = Math.min(n - 1, this.k + 1);
+    if (s === "end") this.k = n - 1;
+    if (s === "play") {
+      if (this.timer) { this.stopp(); return; }
+      if (this.k >= n - 1) this.k = -1;
+      $('[data-s="play"]', this.el).textContent = "⏸ Pause";
+      this.timer = setInterval(() => { this.k++; this.zeige(); if (this.k >= n - 1) this.stopp(); }, 750);
+    }
+    this.zeige();
+  }
+  stopp() { if (this.timer) clearInterval(this.timer); this.timer = null; const b = $('[data-s="play"]', this.el); if (b) b.textContent = "Abspielen"; }
+}
+
+/* ---------- Bausteine für Karten ---------- */
+function kopfHtml(k, typ) {
+  const titel = k.titel;
+  const exp = k.experte ? '<span class="badge">Experte</span>' : "";
+  return `<h1>${titel}${exp}</h1>`;
+}
+function klappeTipp(k) { return k.tipp ? `<button class="b k tippb">💡 Tipp</button><div class="klappe tippk" hidden><b class="k">Tipp:</b> ${k.tipp}</div>` : ""; }
+function bindeTipp(root) {
+  const b = $(".tippb", root); if (!b) return;
+  b.onclick = () => { const k = $(".tippk", root); k.hidden = !k.hidden; };
+}
+function diagLaden(k) {
+  const p = SD.bereite(k.diagramme);
+  if (p.fehler.length) console.error(k.id, p.fehler);
+  return p;
+}
+
+/* ---------- Kartentypen ---------- */
+const TYPEN = {};
+
+/* Theorie: Definition, Diagramme links, Erklärung + Wort testen rechts */
+TYPEN.theorie = (k, el) => {
+  const hatD = !!k.diagramme;
+  el.innerHTML = kopfHtml(k) + (k.def ? `<div class="def">${k.def}</div>` : "") +
+    `<div class="haupt">
+      <div class="links">${k.links ? `<div class="txt">${k.links}</div>` : ""}${hatD ? `<div class="diag"></div>` : ""}${k.linksUnten ? `<div class="txt">${k.linksUnten}</div>` : ""}</div>
+      <div class="rechts${k.rechtsBreit ? " breit" : ""}">${k.rechts ? `<div class="txt">${k.rechts}</div>` : ""}${hatD && k.test !== false ? `<div class="tester"></div>` : ""}</div>
+    </div>`;
+  if (!hatD) return;
+  const p = diagLaden(k);
+  const start = k.start || p.ordnung[0];
+  if (k.reiter) {
+    // mehrere Startdiagramme zur Auswahl
+    const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.spalten, start, ohneStart: true });
+    const t = $(".tester", el);
+    const r = document.createElement("div"); r.className = "reiter";
+    r.innerHTML = k.reiter.map((n, i) => `<button class="${i ? "" : "an"}" data-n="${n}">${n}</button>`).join("");
+    t.before(r);
+    const wt = new WortTester(t, fl, p.G, k.reiter[0], { beispiele: k.beispiele, titel: "Wort testen mit Diagramm …" });
+    $$("button", r).forEach(b => b.onclick = () => { $$("button", r).forEach(x => x.classList.toggle("an", x === b)); wt.setzeG(p.G, b.dataset.n); wt.teste(wt.inp.value); });
+    return;
+  }
+  const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.spalten, start });
+  if (k.test !== false) {
+    const wt = new WortTester($(".tester", el), fl, p.G, start, { beispiele: k.beispiele });
+    if (k.zeigeWort !== undefined) { wt.inp.value = k.zeigeWort; wt.teste(k.zeigeWort); }
+  }
+};
+
+/* Quiz: Wörter als „gehört dazu / gehört nicht dazu“ einordnen */
+TYPEN.quiz = (k, el) => {
+  const p = diagLaden(k);
+  const start = k.start || p.ordnung[0];
+  const zust = lade(k.id, {});
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div>
+    <div class="haupt"><div class="links"><div class="diag"></div><div class="tester2"></div></div>
+    <div class="rechts breit"><div class="zeile" style="justify-content:space-between"><span class="punkte2"></span><span>✓ = gehört dazu, ✗ = nicht</span></div>
+    <div class="qliste"></div><div class="zeile" style="flex-wrap:wrap">${klappeTipp(k)}<button class="b k loesb">Lösung zeigen</button><button class="b k neub">Neu</button></div></div></div>`;
+  const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.spalten, start });
+  const woerter = k.woerter.map(x => typeof x === "string" ? { w: x } : x).map(x => ({ ...x, soll: SD.pruefe(p.G, start, x.w).ok }));
+  const testerEl = document.createElement("div");
+  let tester = null;
+  function weg(w) {
+    if (!tester) {
+      // kleiner Tester unter den Diagrammen
+      const box = $(".tester2", el);
+      box.innerHTML = `<div class="zeile" style="gap:10px"><div class="wort" style="flex:1"></div><button class="b k" data-s="zur">◀</button><button class="b k" data-s="vor">▶</button><button class="b k" data-s="play">Abspielen</button></div><div class="status" style="min-height:20px"></div><div class="erg" style="display:none"></div><div class="wegk"></div><input style="display:none">`;
+      tester = Object.create(WortTester.prototype);
+      Object.assign(tester, { el: box, fl, G: p.G, start, o: {}, inp: $("input", box) });
+      $$("button", box).forEach(b => b.onclick = () => tester.steuer(b.dataset.s));
+    }
+    tester.teste(w, true);
+    if (!tester.r.ok) { $(".status", tester.el).textContent = `„${zeigeWort(w)}“: ` + $(".status", tester.el).textContent; }
+    else tester.steuer("play");
+  }
+  function zeichne(alle) {
+    let richtig = 0, beantwortet = 0;
+    $(".qliste", el).innerHTML = woerter.map((x, i) => {
+      const a = alle ? x.soll : zust[i];
+      const bew = a === undefined ? "" : a === x.soll ? "richtig" : "falsch";
+      if (zust[i] !== undefined) { beantwortet++; if (zust[i] === x.soll) richtig++; }
+      return `<div class="qz ${bew}" data-i="${i}"><span class="w">${x.lab ? `<span class="lab">${esc(x.lab)}:</span>` : ""}${esc(zeigeWort(x.w))}</span>
+        ${bew ? `<button class="weg" data-w="${i}">Weg</button>` : ""}
+        <button class="ja ${a === true ? "gew" : ""}" data-a="1">✓</button><button class="nein ${a === false ? "gew" : ""}" data-a="0">✗</button></div>
+        ${bew && x.warum ? `<div class="warum">${x.warum}</div>` : ""}`;
+    }).join("");
+    $(".punkte2", el).textContent = beantwortet ? `${richtig} von ${woerter.length} richtig` : "";
+    $$(".qz", el).forEach(z => {
+      $$("button[data-a]", z).forEach(b => b.onclick = () => { zust[z.dataset.i] = b.dataset.a === "1"; speichere(k.id, zust); zeichne(); });
+      const wb = $(".weg", z); if (wb) wb.onclick = () => weg(woerter[z.dataset.i].w);
+    });
+  }
+  zeichne();
+  bindeTipp(el);
+  $(".loesb", el).onclick = () => zeichne(true);
+  $(".neub", el).onclick = () => { for (const key in zust) delete zust[key]; speichere(k.id, zust); zeichne(); fl.markiere({}); };
+};
+
+/* Matrix: Wörter × Diagramme */
+TYPEN.matrix = (k, el) => {
+  const p = diagLaden(k);
+  const zust = lade(k.id, {});
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div>
+    <div class="haupt"><div class="links"><div class="diag"></div></div>
+    <div class="rechts breit"><table class="mx"></table><div class="zeile" style="flex-wrap:wrap">${klappeTipp(k)}<button class="b k pruefb p">Prüfen</button><button class="b k loesb">Lösung zeigen</button></div>
+    <div class="erg"></div><div class="loesung" hidden></div></div></div>`;
+  const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.spalten, ohneStart: true });
+  const sp = k.spaltenStart;
+  const soll = k.woerter.map(w => sp.map(s => SD.pruefe(p.G, s, w).ok));
+  let geprueft = false;
+  function zeichne() {
+    $(".mx", el).innerHTML = `<tr><th>Wort</th>${sp.map(s => `<th>${s}</th>`).join("")}</tr>` + k.woerter.map((w, i) => `<tr><td class="w">${esc(zeigeWort(w))}</td>${sp.map((s, j) => {
+      const v = zust[i + "," + j];
+      const cls = geprueft && v !== undefined ? (v === soll[i][j] ? "richtig" : "falsch") : geprueft ? "falsch" : "";
+      return `<td class="${cls}"><button data-z="${i},${j}">${v === true ? "✓" : v === false ? "✗" : ""}</button></td>`;
+    }).join("")}</tr>`).join("");
+    $$(".mx button", el).forEach(b => b.onclick = () => {
+      const v = zust[b.dataset.z]; zust[b.dataset.z] = v === undefined ? true : v === true ? false : undefined;
+      if (zust[b.dataset.z] === undefined) delete zust[b.dataset.z];
+      speichere(k.id, zust); geprueft = false; $(".erg", el).textContent = ""; zeichne();
+    });
+  }
+  zeichne(); bindeTipp(el);
+  $(".pruefb", el).onclick = () => {
+    geprueft = true; zeichne();
+    let r = 0, n = 0; k.woerter.forEach((w, i) => sp.forEach((s, j) => { n++; if (zust[i + "," + j] === soll[i][j]) r++; }));
+    const e = $(".erg", el); e.className = "erg " + (r === n ? "ok" : "bad"); e.textContent = `${r} von ${n} Feldern richtig.` + (r === n ? " Super!" : " Tippe ein Feld an: leer → ✓ → ✗.");
+  };
+  $(".loesb", el).onclick = () => {
+    k.woerter.forEach((w, i) => sp.forEach((s, j) => zust[i + "," + j] = soll[i][j]));
+    geprueft = true; zeichne();
+    const l = $(".loesung", el); l.hidden = false; l.innerHTML = k.loesung || "";
+  };
+};
+
+/* Abstimmung (Einstieg): eigene Meinung, dann Auflösung */
+TYPEN.abstimmung = (k, el) => {
+  const zust = lade(k.id, {});
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div>
+    <div class="haupt"><div class="links"><div class="qliste ab-liste"></div></div>
+    <div class="rechts">${k.rechts ? `<div class="txt">${k.rechts}</div>` : ""}<div class="zeile" style="flex-wrap:wrap">${klappeTipp(k)}<button class="b p aufb">Auflösung</button></div><div class="loesung" hidden></div></div></div>`;
+  let aufgeloest = false;
+  function zeichne() {
+    $(".ab-liste", el).innerHTML = k.items.map((x, i) => {
+      const a = zust[i];
+      const cls = aufgeloest && a !== undefined ? (a === x.ok ? "richtig" : "falsch") : "";
+      return `<div class="ab ${cls}" data-i="${i}"><span class="w">${esc(x.w)}</span>
+        <button data-a="1" class="${a === true ? "gew" : ""}">${k.knopfJa || "korrekt"}</button><button data-a="0" class="${a === false ? "gew" : ""}">${k.knopfNein || "fehlerhaft"}</button>
+        ${aufgeloest ? `<div class="aufl"><b class="${x.ok ? "gut" : "schlecht"}">${x.ok ? "✓ " + (k.urteilJa || "BlueJ übersetzt das.") : "✗ " + (k.urteilNein || "BlueJ meldet einen Fehler.")}</b> ${x.warum || ""}</div>` : ""}</div>`;
+    }).join("");
+    $$(".ab button", el).forEach(b => b.onclick = () => { zust[b.closest(".ab").dataset.i] = b.dataset.a === "1"; speichere(k.id, zust); zeichne(); });
+  }
+  zeichne(); bindeTipp(el);
+  $(".aufb", el).onclick = () => { aufgeloest = true; zeichne(); const l = $(".loesung", el); l.hidden = false; l.innerHTML = k.loesung; };
+};
+
+/* Offene Aufgabe: Notizfeld, optional Diagramme + Wort testen, Lösung auf Lösungskarte */
+TYPEN.offen = (k, el, karte) => {
+  const zeigeLoesung = !!karte.loesungAn;
+  if (zeigeLoesung) {
+    el.innerHTML = `<h1>${k.titel.replace(/^Aufgabe/, "Lösung")}${k.experte ? '<span class="badge">Experte</span>' : ""}</h1>
+      <div class="haupt"><div class="links">${k.loesungDiagramme ? `<div class="diag"></div>` : ""}<div class="loesung" style="${k.loesungDiagramme ? "max-height:45%" : "flex:1"}">${k.loesung}</div></div>
+      <div class="rechts">${k.loesungDiagramme ? `<div class="tester"></div>` : ""}<button class="b zurueckb">← zurück zur Aufgabe</button></div></div>`;
+    $(".zurueckb", el).onclick = () => { karte.loesungAn = false; karte.neu(); };
+    if (k.loesungDiagramme) {
+      const p = SD.bereite(k.loesungDiagramme);
+      const st = k.loesungStart || p.ordnung[0];
+      const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.loesungSpalten, start: st });
+      new WortTester($(".tester", el), fl, p.G, st, { beispiele: k.loesungBeispiele });
+    }
+    return;
+  }
+  const hatD = !!k.diagramme;
+  const notiz = lade(k.id + "-notiz", "");
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div>
+    <div class="haupt"><div class="links">${hatD ? `<div class="diag"></div>` : ""}<p class="t2">Deine Antwort</p><textarea class="t notiz" style="${hatD ? "height:130px" : "flex:1"}" placeholder="Hier notieren …">${esc(notiz)}</textarea></div>
+    <div class="rechts">${hatD ? `<div class="tester"></div>` : (k.rechts ? `<div class="txt">${k.rechts}</div>` : "")}<div class="zeile" style="flex-wrap:wrap">${klappeTipp(k)}<button class="b p loesb">Lösung zeigen</button></div></div></div>`;
+  $(".notiz", el).addEventListener("input", e => speichere(k.id + "-notiz", e.target.value));
+  bindeTipp(el);
+  $(".loesb", el).onclick = () => { karte.loesungAn = true; karte.neu(); };
+  if (hatD) {
+    const p = diagLaden(k);
+    const st = k.start || p.ordnung[0];
+    const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.spalten, start: st });
+    new WortTester($(".tester", el), fl, p.G, st, { beispiele: k.beispiele });
+  }
+};
+
+/* Wegbeschreibung bauen: Rahmen in der richtigen Reihenfolge antippen */
+TYPEN.weg = (k, el) => {
+  const p = diagLaden(k);
+  const start = k.start || p.ordnung[0];
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div>
+    <div class="haupt"><div class="links"><div class="diag"></div></div>
+    <div class="rechts schmal"><div class="bsp wahl">${k.woerter.map((w, i) => `<button data-i="${i}">${esc(zeigeWort(w))}</button>`).join("")}</div>
+      <div class="wort"></div><div class="erg"></div>
+      <p class="t2" style="font-size:15px">Deine Wegbeschreibung</p><div class="wegliste"></div>
+      <div class="zeile" style="flex-wrap:wrap">${klappeTipp(k)}<button class="b k hinb">Nächster Rahmen?</button><button class="b k zeigb">Lösung abspielen</button><button class="b k neub">Neu</button></div></div></div>`;
+  const idName = {};
+  (function sammle(G) { for (const n in G) (function geh(x) { if (x.k === "t" || x.k === "c" || x.k === "n") idName[x.id] = x; if (x.a) Array.isArray(x.a) ? x.a.forEach(geh) : geh(x.a); })(G[n]); })(p.G);
+  let w, wege, pos, log, timer;
+  const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.spalten, start, klick: id => tippe(id) });
+  function waehle(i) {
+    clearInterval(timer);
+    w = k.woerter[i]; wege = SD.pruefe(p.G, start, w, true).wege; pos = 0; log = [];
+    $$(".wahl button", el).forEach(b => b.classList.toggle("akt", +b.dataset.i === i));
+    $(".erg", el).textContent = ""; $(".erg", el).className = "erg";
+    autoOut(); zeige();
+  }
+  const kand = () => wege.filter(wg => wg.length > pos);
+  function autoOut() {
+    // „out“-Schritte und Rückkehr passieren automatisch
+    for (;;) {
+      const ks = kand(); if (!ks.length) break;
+      const s = ks[0][pos];
+      if (s.t === "out" && ks.every(wg => wg[pos].t === "out")) { log.push({ cls: "out", txt: `↩ zurück aus „${s.name}“` }); pos++; } else break;
+    }
+    if (!kand().length || wege.some(wg => wg.length === pos)) fertig();
+  }
+  function fertig() {
+    if (wege.some(wg => wg.length === pos)) { const e = $(".erg", el); e.className = "erg ok"; e.textContent = "✓ Ausgang erreicht – Weg vollständig!"; }
+  }
+  function zust() {
+    const wg = kand()[0] || wege.find(x => x.length === pos) || wege[0];
+    const besucht = new Set(), innen = []; let bis = 0;
+    for (let i = 0; i < pos; i++) { const s = wg[i]; if (s.t === "t") { besucht.add(s.id); bis = s.b; } if (s.t === "in") innen.push(s.id); if (s.t === "out") innen.pop(); }
+    return { besucht, innen, bis };
+  }
+  function zeige(hint) {
+    const z = zust();
+    fl.markiere({ besucht: z.besucht, innen: z.innen, hint });
+    $(".wort", el).innerHTML = [...w].map((c, i) => `<span class="${i < z.bis ? "v" : ""}">${esc(c === " " ? "␣" : c)}</span>`).join("");
+    $(".wegliste", el).innerHTML = log.map(l => `<div class="${l.cls}">${esc(l.txt)}</div>`).join("") || '<span class="klein">Tippe im Diagramm den ersten Rahmen an.</span>';
+    $(".wegliste", el).scrollTop = 1e6;
+  }
+  function tippe(id) {
+    if (!wege || !kand().length) return;
+    const passend = kand().filter(wg => wg[pos].id === id);
+    const e = $(".erg", el);
+    if (!passend.length) {
+      e.className = "erg bad"; const n = idName[id];
+      e.textContent = `✗ „${n.k === "n" ? n.v : zeigeWort(n.v || "")}“ ist jetzt nicht dran.`;
+      fl.markiere({ ...zust(), fehl: id }); setTimeout(() => zeige(), 700); return;
+    }
+    wege = wege.filter(wg => wg.length === pos || (wg.length > pos && wg[pos].id === id));
+    const s = passend[0][pos];
+    log.push(s.t === "in" ? { cls: "in", txt: `→ Sprung in „${s.name}“` } : { cls: "t", txt: `Terminal „${zeigeWort(w.slice(s.a, s.b))}“` });
+    pos++; e.className = "erg"; e.textContent = "";
+    autoOut(); zeige();
+  }
+  $$(".wahl button", el).forEach(b => b.onclick = () => waehle(+b.dataset.i));
+  $(".hinb", el).onclick = () => { const ks = kand(); if (ks.length) zeige(ks[0][pos].id); };
+  $(".neub", el).onclick = () => waehle(k.woerter.indexOf(w));
+  $(".zeigb", el).onclick = () => {
+    clearInterval(timer);
+    timer = setInterval(() => { const ks = kand(); if (!ks.length) { clearInterval(timer); return; } tippe(ks[0][pos].id); }, 650);
+  };
+  bindeTipp(el);
+  waehle(0);
+};
+
+/* Multiple Choice */
+TYPEN.mc = (k, el) => {
+  const zust = lade(k.id, {});
+  el.innerHTML = kopfHtml(k) + (k.aufgabe ? `<div class="aufg">${k.aufgabe}</div>` : "") + `<div class="haupt"><div class="links"><div class="mc"></div></div>${k.diagramme ? `<div class="rechts breit"><div class="diag"></div><div class="tester"></div></div>` : ""}</div>`;
+  function zeichne() {
+    $(".mc", el).innerHTML = k.fragen.map((f, i) => {
+      const a = zust[i];
+      return `<div class="mcf" data-i="${i}"><div class="f">${i + 1}. ${f.f}</div><div class="opts">${f.o.map((o, j) =>
+        `<button data-j="${j}" class="${a === j ? (j === f.r ? "richtig" : "falsch") : a !== undefined && j === f.r ? "richtig" : ""}">${o}</button>`).join("")}</div>
+        ${a !== undefined ? `<div class="erk">${a === f.r ? '<b class="gut">Richtig.</b>' : '<b class="schlecht">Nicht ganz.</b>'} ${f.e || ""}</div>` : ""}</div>`;
+    }).join("");
+    $$(".mcf button", el).forEach(b => b.onclick = () => { zust[b.closest(".mcf").dataset.i] = +b.dataset.j; speichere(k.id, zust); zeichne(); });
+  }
+  zeichne();
+  if (k.diagramme) {
+    const p = diagLaden(k); const st = k.start || p.ordnung[0];
+    const fl = new DiagFlaeche($(".diag", el), p.G, { spalten: k.spalten, start: st });
+    new WortTester($(".tester", el), fl, p.G, st, {});
+  }
+};
+
+/* Übersicht (Startkarte eines Moduls bzw. des Lehrgangs) */
+TYPEN.uebersicht = (k, el) => {
+  el.innerHTML = kopfHtml(k) + (k.def ? `<div class="def">${k.def}</div>` : "") + `<div class="txt" style="margin-top:8px">${k.text || ""}</div>` +
+    (k.module ? `<div class="uebersicht">${k.module.map(m => `<a href="${m.datei}" class="${m.experte ? "exp" : ""}"><b>${m.titel}</b>${m.experte ? '<span class="badge">Experte</span>' : ""}<span>${m.text}</span></a>`).join("")}</div>` : "") +
+    (k.quelle ? `<div class="quelle" style="margin-top:auto">${k.quelle}</div>` : "");
+};
+
+/* ---------- Lehrgang: Navigation ---------- */
+const Lehrgang = {
+  start(kurs) {
+    this.kurs = kurs;
+    document.title = kurs.titel;
+    $("#kopfL").textContent = kurs.kopf || "Informatik – Syntaxdiagramme";
+    const h = parseInt((location.hash.match(/k(\d+)/) || [])[1]);
+    this.i = Number.isFinite(h) ? Math.min(Math.max(h - 1, 0), kurs.karten.length - 1) : lade(kurs.id + "-pos", 0);
+    if (this.i >= kurs.karten.length) this.i = 0;
+    this.erledigt = new Set(lade(kurs.id + "-erl", []));
+    $("#zur").onclick = () => this.geh(this.i - 1);
+    $("#vor").onclick = () => this.geh(this.i + 1);
+    document.addEventListener("keydown", e => { if (e.target.matches("input,textarea")) return; if (e.key === "ArrowRight") this.geh(this.i + 1); if (e.key === "ArrowLeft") this.geh(this.i - 1); });
+    let sx = null, sy = null;
+    const karte = $(".karte");
+    karte.addEventListener("touchstart", e => { if (e.target.closest("input,textarea,svg,.editor,.diag,table")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    karte.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 90 && Math.abs(dy) < 60) this.geh(this.i + (dx < 0 ? 1 : -1)); sx = null; }, { passive: true });
+    fit();
+    this.zeige();
+  },
+  geh(i) {
+    const n = this.kurs.karten.length;
+    if (i < 0) { if (this.kurs.zurueck) location.href = this.kurs.zurueck; return; }
+    if (i >= n) { if (this.kurs.weiter) location.href = this.kurs.weiter; return; }
+    this.erledigt.add(this.i); speichere(this.kurs.id + "-erl", [...this.erledigt]);
+    this.i = i; this.zeige();
+  },
+  zeige() {
+    const k = this.kurs.karten[this.i], n = this.kurs.karten.length;
+    speichere(this.kurs.id + "-pos", this.i);
+    history.replaceState(null, "", "#k" + (this.i + 1));
+    const blau = k.typ === "theorie" || k.typ === "uebersicht";
+    $("#wrap").classList.toggle("orange", !blau);
+    const el = $("#inhalt");
+    const karte = { loesungAn: false, neu: () => { el.innerHTML = ""; TYPEN[k.typ](k, el, karte); } };
+    karte.neu();
+    $("#zur").disabled = this.i === 0 && !this.kurs.zurueck;
+    $("#vor").textContent = this.i === n - 1 ? (this.kurs.weiterText || (this.kurs.weiter ? "nächstes Modul ▶" : "Ende")) : "weiter ▶";
+    $("#vor").disabled = this.i === n - 1 && !this.kurs.weiter;
+    $("#zur").textContent = this.i === 0 && this.kurs.zurueck ? (this.kurs.zurueckText || "◀ Übersicht") : "◀ zurück";
+    $("#info").textContent = `${this.kurs.titel} · Karte ${this.i + 1} von ${n}`;
+    $("#punkte").innerHTML = this.kurs.karten.map((x, j) => `<i class="${x.typ === "theorie" ? "th " : ""}${j === this.i ? "akt" : this.erledigt.has(j) ? "erl" : ""}"></i>`).join("");
+  }
+};
+
+"use strict";
+/* ===== Baukasten: Syntaxdiagramme selbst zusammensetzen und gegen die Musterlösung prüfen ===== */
+const WRAP = { opt: "optional", plus: "Wiederholung (mind. 1-mal)", star: "Wiederholung (beliebig oft)", alt: "Verzweigung", seq: "Folge" };
+
+TYPEN.baukasten = (k, el, karte) => {
+  const loes = SD.bereite(k.loesung);
+  if (loes.fehler.length) console.error(k.id, loes.fehler);
+  const start = k.start || loes.ordnung[0];
+  const modus = k.modus || "bauen"; // "bauen" (antippen), "text" (Textform eingeben)
+  if (karte.loesungAn) {
+    el.innerHTML = `<h1>${k.titel.replace(/^Aufgabe/, "Lösung")}${k.experte ? '<span class="badge">Experte</span>' : ""}</h1>
+      <div class="haupt"><div class="links"><div class="diag"></div>${k.erlaeuterung ? `<div class="loesung" style="max-height:200px">${k.erlaeuterung}</div>` : ""}</div>
+      <div class="rechts"><div class="tester"></div><button class="b zurueckb">← zurück zu deinem Diagramm</button></div></div>`;
+    const fl = new DiagFlaeche($(".diag", el), loes.G, { spalten: k.loesungSpalten || k.spalten, start });
+    new WortTester($(".tester", el), fl, loes.G, start, { beispiele: (k.tests || []).map(t => t.w).slice(0, 6) });
+    $(".zurueckb", el).onclick = () => { karte.loesungAn = false; karte.neu(); };
+    return;
+  }
+
+  // Zustand: Diagrammsatz des Schülers
+  let st = lade(k.id + "-bau", null);
+  let D; // {ordnung:[], G:{}}
+  const ausText = t => { const p = SD.bereite(t); return { ordnung: p.ordnung, G: p.G, fehler: p.fehler }; };
+  if (st && st.text !== undefined) D = ausText(st.text); else D = ausText(k.vorgabe || (start + " ::= λ"));
+  const undo = [];
+  let sel = null; // {name, node}
+  let art = "t";
+
+  el.innerHTML = kopfHtml(k) + `<div class="aufg">${k.aufgabe}</div>
+    <div class="haupt"><div class="links">
+      ${modus === "text" ? `<div class="zeile" style="align-items:stretch;gap:10px;flex:none;height:150px"><textarea class="t textf" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div style="display:flex;flex-direction:column;gap:6px"><button class="b p uebern">Zeichnen</button><button class="b k undob">↶ rückgängig</button></div></div><div class="fehlerbox"></div>` : ""}
+      ${k.vorlageDiagramme ? `<p class="t2" style="font-size:15px">Vorlage</p><div class="diag vorlage" style="flex:0 0 ${k.vorlageHoehe || 200}px"></div>` : ""}
+      <div class="editor"><div class="diag ed"></div></div>
+      ${modus === "bauen" ? `<div class="auswahl">Tippe einen Rahmen oder den Namen eines Diagramms an.</div>
+      <div class="werkzeug">
+        <span class="seg art"><button data-a="t" class="an">⬭ Terminal</button><button data-a="n">▭ Nichtterminal</button></span>
+        <input class="t besch" placeholder="Beschriftung" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="b" data-op="vor">+ davor</button><button class="b" data-op="nach">+ dahinter</button><button class="b" data-op="alt">+ Alternative</button>
+        <button class="b" data-op="aendern" title="Rahmen ändern">✎</button>
+      </div>
+      <div class="werkzeug">
+        <button class="b" data-op="plus">↻ mind. 1-mal</button><button class="b" data-op="star">↻ beliebig oft</button><button class="b" data-op="opt">⤼ optional</button>
+        <button class="b" data-op="nachbar">⇥ Nachbar dazu</button><button class="b" data-op="auf">⬆ größer</button><button class="b" data-op="entp">entpacken</button><button class="b" data-op="loesch" title="löschen">🗑</button>
+        <button class="b" data-op="diag">+ Diagramm</button><button class="b" data-op="undo" title="rückgängig">↶</button>
+      </div>` : ""}
+    </div>
+    <div class="rechts">
+      <div class="tester"></div>
+      <div class="zeile" style="flex-wrap:wrap">${klappeTipp(k)}<button class="b p pruefb">✓ Prüfen</button><button class="b k loesb">Lösung</button><button class="b k resetb">Neu</button></div>
+      <div class="ergliste"></div>
+    </div></div>`;
+
+  if (k.vorlageDiagramme) { const v = SD.bereite(k.vorlageDiagramme); new DiagFlaeche($(".vorlage", el), v.G, { spalten: k.vorlageSpalten, ohneStart: true }); }
+  const edEl = $(".ed", el);
+  let fl = null, tester = null;
+
+  function speicher() { speichere(k.id + "-bau", { text: SD.zuText(D.G, D.ordnung) }); }
+  function merke() { undo.push(SD.zuText(D.G, D.ordnung)); if (undo.length > 50) undo.shift(); }
+  function idsNeu() { SD.ids(D.G); }
+
+  function zeichne() {
+    idsNeu();
+    fl = new DiagFlaeche(edEl, D.G, { spalten: k.spalten, start, maxScale: 1.4, klick: modus === "bauen" ? klick : null, klickName: modus === "bauen" ? klickName : null });
+    if (!tester) tester = new WortTester($(".tester", el), fl, D.G, start, { titel: "Wort mit deinem Diagramm testen" });
+    else { tester.fl = fl; tester.setzeG(D.G, start); }
+    markSel();
+    if (modus === "text") $(".textf", el).value = SD.zuText(D.G, D.ordnung);
+  }
+  function alleIds(n, s) { s = s || new Set(); if (n.id && (n.k === "t" || n.k === "n" || n.k === "c")) s.add(n.id); if (n.a) Array.isArray(n.a) ? n.a.forEach(x => alleIds(x, s)) : alleIds(n.a, s); return s; }
+  function markSel() {
+    if (!fl) return;
+    let ids = null;
+    if (sel && sel.range) { ids = new Set(); sel.range.p.a.slice(sel.range.i, sel.range.j + 1).forEach(x => alleIds(x, ids)); }
+    else if (sel) ids = alleIds(sel.node);
+    fl.markiere({ sel: ids, diag: sel && sel.node === D.G[sel.name] ? sel.name : null });
+    const a = $(".auswahl", el);
+    if (!a) return;
+    if (!sel) a.textContent = "Tippe einen Rahmen oder den Namen eines Diagramms an.";
+    else if (sel.range) a.textContent = `Ausgewählt: ${sel.range.j - sel.range.i + 1} Rahmen hintereinander in „${sel.name}“`;
+    else if (sel.node === D.G[sel.name]) a.textContent = `Ausgewählt: ganzes Diagramm „${sel.name}“ (neue Rahmen kommen ans Ende bzw. an den Anfang).`;
+    else { const n = sel.node; a.textContent = "Ausgewählt: " + (n.k === "t" ? `Terminal „${SD.zeigeT(n.v)}“` : n.k === "n" ? `Nichtterminal ${n.v}` : n.k === "c" ? "Zeichenbereich" : WRAP[n.k]) + ` in „${sel.name}“`; }
+  }
+  function finde(id) {
+    for (const name of D.ordnung) { let f = null; (function geh(x) { if (x.id === id) f = x; if (!f && x.a) Array.isArray(x.a) ? x.a.forEach(geh) : geh(x.a); })(D.G[name]); if (f) return { name, node: f }; }
+    return null;
+  }
+  function eltern(root, ziel) {
+    let r = null;
+    (function geh(x) { if (r) return; if (x.a) { if (Array.isArray(x.a)) x.a.forEach((c, i) => { if (c === ziel) r = { p: x, i }; else geh(c); }); else if (x.a === ziel) r = { p: x, i: -1 }; else geh(x.a); } })(root);
+    return r;
+  }
+  function ersetze(root, alt, neu) { const e = eltern(root, alt); if (!e) return; if (e.i < 0) e.p.a = neu; else e.p.a[e.i] = neu; }
+  function normal(n, istRoot) {
+    if (n.a) { if (Array.isArray(n.a)) n.a = n.a.map(c => normal(c, false)); else n.a = normal(n.a, false); }
+    if (n.k === "seq") {
+      n.a = n.a.flatMap(c => c.k === "seq" ? c.a : [c]);
+      if (!istRoot && n.a.length === 1) return n.a[0];
+    }
+    if (n.k === "alt") { n.a = n.a.flatMap(c => c.k === "alt" ? c.a : [c]); if (n.a.length === 1) return n.a[0]; }
+    return n;
+  }
+  function klick(id) { const f = finde(id); if (!f) return; sel = f; if (f.node.k === "t" || f.node.k === "n") { $(".besch", el).value = f.node.v; setzeArt(f.node.k); } markSel(); }
+  function klickName(name) { sel = { name, node: D.G[name] }; markSel(); }
+  function setzeArt(a) { art = a; $$(".art button", el).forEach(b => b.classList.toggle("an", b.dataset.a === a)); }
+  function neuerRahmen() {
+    const v = $(".besch", el).value;
+    if (!v) { meld("Gib zuerst eine Beschriftung ein."); return null; }
+    if (art === "n" && !/^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*$/.test(v)) { meld("Namen von Nichtterminalen bestehen aus Buchstaben/Ziffern ohne Leerzeichen."); return null; }
+    return art === "t" ? { k: "t", v } : { k: "n", v };
+  }
+  function meld(t) { const a = $(".auswahl", el); a.innerHTML = `<span class="schlecht">${esc(t)}</span>`; }
+
+  function op(o) {
+    if (o === "undo") { if (undo.length) { D = ausText(undo.pop()); sel = null; zeichne(); speicher(); } return; }
+    if (o === "diag") {
+      const v = $(".besch", el).value.trim();
+      if (!/^[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*$/.test(v)) { meld("Schreibe den Namen des neuen Diagramms ins Feld „Beschriftung“."); return; }
+      if (D.G[v]) { meld(`Ein Diagramm „${v}“ gibt es schon.`); return; }
+      merke(); D.G[v] = { k: "seq", a: [] }; D.ordnung.push(v); sel = { name: v, node: D.G[v] }; zeichne(); speicher(); return;
+    }
+    if (!sel) { meld("Wähle zuerst einen Rahmen oder ein Diagramm aus."); return; }
+    const root = D.G[sel.name], X = sel.node, istRoot = X === root;
+    if (o === "nachbar") {
+      if (istRoot) { meld("Wähle einen Rahmen aus."); return; }
+      const e = sel.range ? { p: sel.range.p, i: sel.range.j } : eltern(root, X);
+      if (!e || e.p.k !== "seq" || e.i + 1 >= e.p.a.length) { meld("Rechts daneben steht kein weiterer Rahmen in derselben Folge."); return; }
+      sel = { name: sel.name, node: X, range: { p: e.p, i: sel.range ? sel.range.i : e.i, j: e.i + 1 } };
+      markSel(); return;
+    }
+    if (sel.range) {
+      const { p: P, i, j } = sel.range, n = j - i + 1, items = P.a.slice(i, j + 1);
+      merke();
+      let N = null;
+      if (o === "nach" || o === "vor" || o === "alt") { N = neuerRahmen(); if (!N) { undo.pop(); return; } }
+      if (o === "nach") P.a.splice(j + 1, 0, N);
+      else if (o === "vor") P.a.splice(i, 0, N);
+      else if (o === "alt") P.a.splice(i, n, { k: "alt", a: [{ k: "seq", a: items }, N] });
+      else if (o === "plus" || o === "star" || o === "opt") P.a.splice(i, n, { k: o, a: { k: "seq", a: items } });
+      else if (o === "loesch") P.a.splice(i, n);
+      else { undo.pop(); meld("Das geht nur mit einem einzelnen Rahmen."); return; }
+      D.G[sel.name] = normal(D.G[sel.name], true);
+      sel = null; zeichne(); speicher(); return;
+    }
+    merke();
+    let neuSel = X;
+    switch (o) {
+      case "nach": case "vor": {
+        const N = neuerRahmen(); if (!N) { undo.pop(); return; }
+        if (istRoot) o === "nach" ? root.a.push(N) : root.a.unshift(N);
+        else { const e = eltern(root, X); if (e.p.k === "seq") e.p.a.splice(o === "nach" ? e.i + 1 : e.i, 0, N); else ersetze(root, X, { k: "seq", a: o === "nach" ? [X, N] : [N, X] }); }
+        neuSel = N; break;
+      }
+      case "alt": {
+        const N = neuerRahmen(); if (!N) { undo.pop(); return; }
+        if (istRoot) root.a = [{ k: "alt", a: [{ k: "seq", a: root.a }, N] }];
+        else { const e = eltern(root, X); if (e.p.k === "alt") e.p.a.splice(e.i + 1, 0, N); else ersetze(root, X, { k: "alt", a: [X, N] }); }
+        neuSel = N; break;
+      }
+      case "aendern": {
+        if (!(X.k === "t" || X.k === "n")) { undo.pop(); meld("Ändern geht nur bei einem einzelnen Rahmen."); return; }
+        const N = neuerRahmen(); if (!N) { undo.pop(); return; }
+        X.k = N.k; X.v = N.v; break;
+      }
+      case "plus": case "star": case "opt": {
+        if (istRoot) { if (!root.a.length) { undo.pop(); meld("Das Diagramm ist noch leer."); return; } const W = { k: o, a: { k: "seq", a: root.a } }; root.a = [W]; neuSel = W; }
+        else { const W = { k: o, a: X }; ersetze(root, X, W); neuSel = W; }
+        break;
+      }
+      case "auf": {
+        undo.pop();
+        if (istRoot) return;
+        let e = eltern(root, X);
+        while (e && e.p.k === "seq" && e.p !== root && e.p.a.length === 1) e = eltern(root, e.p);
+        sel = { name: sel.name, node: e ? e.p : root }; markSel(); return;
+      }
+      case "entp": {
+        if (!(X.k === "opt" || X.k === "plus" || X.k === "star")) { undo.pop(); meld("Wähle mit „⬆ größer wählen“ eine Wiederholung oder Option aus."); return; }
+        ersetze(root, X, X.a); neuSel = X.a; break;
+      }
+      case "loesch": {
+        if (istRoot) {
+          if (sel.name === start) root.a = [];
+          else { delete D.G[sel.name]; D.ordnung = D.ordnung.filter(n => n !== sel.name); sel = null; zeichne(); speicher(); return; }
+          neuSel = root; break;
+        }
+        let Y = X, e = eltern(root, Y);
+        while (e && (e.p.k === "opt" || e.p.k === "plus" || e.p.k === "star")) { Y = e.p; e = eltern(root, Y); }
+        if (e) e.p.a.splice(e.i, 1);
+        neuSel = root; break;
+      }
+    }
+    D.G[sel.name] = normal(D.G[sel.name], true);
+    // Auswahl erhalten, falls Knoten noch existiert
+    const lebt = n => { let f = false; (function geh(x) { if (x === n) f = true; if (!f && x.a) Array.isArray(x.a) ? x.a.forEach(geh) : geh(x.a); })(D.G[sel.name]); return f; };
+    sel = { name: sel.name, node: lebt(neuSel) ? neuSel : D.G[sel.name] };
+    zeichne(); speicher();
+  }
+
+  if (modus === "bauen") {
+    $$(".art button", el).forEach(b => b.onclick = () => setzeArt(b.dataset.a));
+    $$("[data-op]", el).forEach(b => b.onclick = () => op(b.dataset.op));
+    $(".editor", el).addEventListener("click", () => { sel = null; markSel(); });
+  } else {
+    $(".uebern", el).onclick = () => {
+      const t = $(".textf", el).value, p = ausText(t);
+      $(".fehlerbox", el).innerHTML = p.fehler.map(esc).join("<br>");
+      if (p.fehler.length) return;
+      merke(); D = p; zeichne(); speicher();
+    };
+    $(".undob", el).onclick = () => op("undo");
+  }
+  bindeTipp(el);
+  $(".loesb", el).onclick = () => { karte.loesungAn = true; karte.neu(); };
+  $(".resetb", el).onclick = () => { merke(); D = ausText(k.vorgabe || (start + " ::= λ")); sel = null; zeichne(); speicher(); $(".ergliste", el).innerHTML = ""; };
+
+  $(".pruefb", el).onclick = () => {
+    const out = [];
+    const fehlt = new Set();
+    for (const n of D.ordnung) (function geh(x) { if (x.k === "n" && !D.G[x.v]) fehlt.add(x.v); if (x.a) Array.isArray(x.a) ? x.a.forEach(geh) : geh(x.a); })(D.G[n]);
+    if (!D.G[start]) out.push(`<p class="schlecht">Das Startdiagramm „${start}“ fehlt.</p>`);
+    if (fehlt.size) out.push(`<p class="schlecht">Zu diesen Nichtterminalen fehlt ein Diagramm: ${[...fehlt].join(", ")}</p>`);
+    const tests = (k.tests || []).map(t => ({ w: t.w, soll: t.ok !== undefined ? t.ok : SD.pruefe(loes.G, start, t.w).ok }));
+    let gut = 0;
+    const zeilen = tests.map(t => { const ist = D.G[start] ? SD.pruefe(D.G, start, t.w).ok : false; if (ist === t.soll) gut++; return `<tr><td class="m">${esc(zeigeWort(t.w))}</td><td>${t.soll ? "gehört dazu" : "gehört nicht dazu"}</td><td class="${ist === t.soll ? "gut" : "schlecht"}">${ist === t.soll ? "✓" : "✗"}</td></tr>`; });
+    out.push(`<p><b>Testwörter: ${gut} von ${tests.length} richtig</b></p><table><tr><th>Wort</th><th>soll</th><th></th></tr>${zeilen.join("")}</table>`);
+    if (k.vergleich !== false && D.G[start]) {
+      const vs = k.vergleichStart || start;
+      const v = D.G[vs] ? SD.vergleiche(D.G, vs, loes.G, vs, k.maxLen || 7, vs === start ? tests.map(t => t.w) : []) : { gleich: false, zuViel: [], zuWenig: [], fehlt: vs };
+      if (v.gleich) out.push(`<p class="gut" style="margin-top:6px">✓ Dein Diagramm beschreibt (für alle geprüften Wörter) genau die gesuchte Sprache.</p>`);
+      else {
+        const b = [];
+        if (v.fehlt) b.push(`Das Diagramm „${v.fehlt}“ fehlt.`);
+        if (v.zuViel.length) b.push(`Dein Diagramm erlaubt <code>${esc(zeigeWort(v.zuViel[0]))}</code> – das gehört nicht dazu.`);
+        if (v.zuWenig.length) b.push(`Dein Diagramm erzeugt <code>${esc(zeigeWort(v.zuWenig[0]))}</code> nicht – das gehört aber dazu.`);
+        out.push(`<p class="schlecht" style="margin-top:6px">Noch nicht ganz:</p><p>${b.join("<br>")}</p>`);
+      }
+    }
+    $(".ergliste", el).innerHTML = out.join("");
+  };
+  zeichne();
+};
+
+const LIED = `Lied ::= LiedOhneYeah | LiedMitYeah
+LiedOhneYeah ::= Vers+
+LiedMitYeah ::= Vers Vers+ "yeah"`;
+const V1 = `${LIED}
+Vers ::= Silbe+ "pdi" Silbe*
+Silbe ::= Konsonant Vokal
+Konsonant ::= "d" | "l"
+Vokal ::= "a" | "u"`;
+const V2 = `${LIED}
+Vers ::= "dapdi" | "dadapdida" | "dupdi" | "dudupdidu" | "lapdi" | "lalapdila" | "lupdi" | "lulupdilu"`;
+const V3 = `${LIED}
+Vers ::= VersDA | VersDU | VersLA | VersLU
+VersDA ::= "dapdi" | "da" VersDA "da"
+VersDU ::= "dupdi" | "du" VersDU "du"
+VersLA ::= "lapdi" | "la" VersLA "la"
+VersLU ::= "lupdi" | "lu" VersLU "lu"`;
+const KURS = {
+  id: "m7", titel: "Fallstudie: Biber-Song-Contest", zurueck: "index.html", weiter: "index.html", weiterText: "zur Übersicht ▶",
+  karten: [
+    {
+      id: "m7-1", typ: "theorie", titel: "Grundlagen: Die Bunny-Banana-Sprache",
+      def: "Beim Biber-Song-Contest gelten strenge Regeln: Eine <b>Silbe</b> ist ein Konsonant (<code>d</code>, <code>l</code>) und ein Vokal (<code>a</code>, <code>u</code>). Ein <b>Vers</b> besteht aus einer <b>ungeraden Anzahl gleicher Silben</b>; nach der <b>mittleren</b> Silbe steht <code>pdi</code>. Ein <b>Lied</b> hat einen oder mehrere Verse; hat es mindestens zwei, darf am Ende <code>yeah</code> stehen.",
+      links: `<p><b>Beispiele für Verse:</b> <code>lapdi</code> (1 Silbe), <code>dadapdida</code> (3 Silben), Ein Lied: <code>lupdidadapdidayeah</code> (zwei Verse und yeah).</p>`,
+      diagramme: `Silbe ::= Konsonant Vokal
+Konsonant ::= "d" | "l"
+Vokal ::= "a" | "u"`,
+      rechts: "<p>Die Silben lassen sich leicht beschreiben. Schwierig wird der <b>Vers</b> – darum geht es in den nächsten Karten.</p>",
+      beispiele: ["da", "lu", "ad"],
+      quelleText: "nach inf-schule.de"
+    },
+    {
+      id: "m7-2", typ: "abstimmung", titel: "Aufgabe F.2: Wer singt richtig?",
+      aufgabe: "Vier Biber treten an. Entscheide nach den Regeln der Bunny-Banana-Sprache: Singt der Biber <b>richtig</b> oder <b>falsch</b>?",
+      knopfJa: "richtig", knopfNein: "falsch", urteilJa: "Richtig gesungen.", urteilNein: "Falsch gesungen.",
+      items: [
+        { w: "Max:   dapdidu", ok: false, warum: "Die Silben da und du sind nicht gleich." },
+        { w: "Tina:  lulupdiluyeah", ok: false, warum: "yeah ist nur bei mindestens zwei Versen erlaubt." },
+        { w: "Paul:  dadapdi", ok: false, warum: "Zwei Silben sind keine ungerade Anzahl; pdi steht nicht nach der mittleren." },
+        { w: "Trixi: dapdilulupdilu", ok: true, warum: "Zwei Verse: dapdi und lulupdilu." }
+      ],
+      tipp: "Zerlege jedes Lied zuerst in Verse: Jeder Vers enthält genau ein pdi.",
+      loesung: "<p>Nur <b>Trixi</b> singt richtig. Ihre Lieder sind unsere Testwörter für die Diagramme der nächsten Karten: <code>dapdilulupdilu</code> und <code>lapdidadadapdidadayeah</code>.</p>"
+    },
+    {
+      id: "m7-3", typ: "offen", titel: "Aufgabe F.3: Versuch 1",
+      aufgabe: "Hier ist ein erster Versuch für einen Diagrammsatz. (a) Prüfe Trixis Lieder <code>dapdilulupdilu</code> und <code>lapdidadadapdidadayeah</code>. (b) Prüfe die Lieder von Max und Paul. <b>Welches Problem hat Versuch 1?</b>",
+      diagramme: V1, start: "Lied",
+      spalten: [["Lied", "LiedOhneYeah", "LiedMitYeah", "Vers"], ["Silbe", "Konsonant", "Vokal"]],
+      beispiele: ["dapdilulupdilu", "lapdidadadapdidadayeah", "dapdidu", "dadapdi"],
+      tipp: "Vergleiche das Ergebnis für Max und Paul mit deiner Entscheidung aus F.2.",
+      loesung: "<p>Trixis Lieder passen – aber auch <code>dapdidu</code> (Max) und <code>dadapdi</code> (Paul) werden angenommen.</p><p><b>Problem:</b> Versuch 1 ist <b>zu großzügig</b>. Er prüft weder, ob die Silben <b>gleich</b> sind, noch, ob vor und nach <code>pdi</code> <b>gleich viele</b> Silben stehen.</p>"
+    },
+    {
+      id: "m7-4", typ: "offen", titel: "Aufgabe F.4: Versuch 2",
+      aufgabe: "Versuch 2 zählt alle erlaubten Verse einzeln auf. (a) Welches von Trixis Liedern passt <b>nicht mehr</b>? (b) <b>Welche Schwierigkeit bleibt?</b>",
+      diagramme: V2, start: "Lied",
+      spalten: [["Lied", "LiedOhneYeah", "LiedMitYeah"], ["Vers"]],
+      beispiele: ["dapdilulupdilu", "lapdidadadapdidadayeah", "dapdidu"],
+      tipp: "Wie viele Silben hat der Vers dadadapdidada?",
+      loesung: "<p>(a) <code>lapdidadadapdidadayeah</code> passt nicht mehr: Der Vers <code>dadadapdidada</code> hat <b>5 Silben</b> und steht nicht in der Liste.</p><p>(b) Verse können <b>beliebig lang</b> sein. Man kann aber nicht unendlich viele Verse aufzählen. Versuch 2 ist jetzt <b>zu streng</b>.</p>"
+    },
+    {
+      id: "m7-5", typ: "offen", experte: true, titel: "Aufgabe F.5: Versuch 3 mit Rekursion",
+      aufgabe: "Versuch 3 nutzt Hilfsdiagramme wie <b>VersDA</b>, die sich selbst aufrufen. Spiele <code>dadadapdidada</code> ab. <b>Gibt es ein Lied, das zu den Diagrammen passt, aber die Regeln verletzt?</b> Begründe.",
+      diagramme: V3, start: "Lied",
+      spalten: [["Lied", "LiedOhneYeah", "LiedMitYeah", "Vers"], ["VersDA", "VersDU", "VersLA", "VersLU"]],
+      beispiele: ["dadadapdidada", "lapdidadadapdidadayeah", "dadapdidu", "lupdiyeah"],
+      tipp: "Was erzeugt VersDA bei einem, zwei, drei Durchläufen? Steht pdi dann immer in der Mitte?",
+      loesung: "<p><b>Nein.</b> VersDA erzeugt <code>dapdi</code>, <code>da</code>·<code>dapdi</code>·<code>da</code>, <code>dada</code>·<code>dapdi</code>·<code>dada</code> … Bei jedem Aufruf kommt links und rechts je ein <code>da</code> dazu – die Silben bleiben gleich, ihre Anzahl ist ungerade und <code>pdi</code> steht hinter der mittleren.</p><p>LiedMitYeah verlangt mindestens zwei Verse vor <code>yeah</code>. Versuch 3 beschreibt die Sprache also <b>genau</b>. Ohne Rekursion wäre das nicht möglich, denn das Diagramm müsste beliebig weit zählen.</p>"
+    },
+    {
+      id: "m7-6", typ: "mc", titel: "Abschluss: Teste dein Wissen",
+      fragen: [
+        { f: "Wofür steht ein abgerundeter Rahmen?", o: ["Terminalsymbol", "Nichtterminalsymbol", "Startdiagramm"], r: 0, e: "Sein Inhalt wird genau so ins Wort übernommen." },
+        { f: "Ein Pfeil führt an einem Rahmen vorbei. Was bedeutet das?", o: ["Der Rahmen muss doppelt vorkommen", "Der Rahmen darf fehlen", "Das Wort endet hier"], r: 1, e: "Das ist eine Option." },
+        { f: "Gehört λ zu A ::= (\"0\" | \"1\")+ ?", o: ["ja", "nein"], r: 1, e: "+ heißt mindestens einmal." },
+        { f: "Welche EBNF passt zu „mindestens eine Ziffer“?", o: ["Ziffer*", "Ziffer+", "Ziffer?"], r: 1 },
+        { f: "Was passiert an einem eckigen Rahmen Natzahl?", o: ["Das Wort „Natzahl“ wird übernommen", "Sprung in das Diagramm Natzahl und zurück", "Das Diagramm endet"], r: 1 },
+        { f: "Welches Wort gehört zu Ganzzahl ::= (\"+\" | \"-\")? Ziffer+ ?", o: ["+-1", "007", "1+", "λ"], r: 1, e: "Führende Nullen sind nicht verboten." },
+        { f: "Welche Sprache lässt sich nur mit Rekursion beschreiben?", o: ["Uhrzeiten hh:mm", "korrekt geklammerte Ausdrücke", "Java-Bezeichner"], r: 1, e: "Zu jeder öffnenden Klammer muss eine schließende gezählt werden." },
+        { f: "Syntaxdiagramme ohne Rekursion beschreiben …", o: ["nur endliche Sprachen", "genau die regulären Sprachen", "alle formalen Sprachen"], r: 1, e: "Dieselben Sprachen wie DEA, reguläre Grammatiken und reguläre Ausdrücke." }
+      ]
+    }
+  ]
+};
+
+Lehrgang.start(KURS);
+
+</script>
+</body>
+</html>
