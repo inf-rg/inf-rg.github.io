@@ -15,6 +15,7 @@
   --sek1:#b5651d; --sek1-soft:#fbefe3;
   --sek2:#006bb6; --sek2-soft:#e3f0fa;
   --nw:#1d7f6e; --nw-soft:#e2f3ef;
+  --itg:#b8361a; --itg-soft:#fbe9e4;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -23,6 +24,7 @@
     --sek1:#f0a868; --sek1-soft:#2e2116;
     --sek2:#6cb4ec; --sek2-soft:#132a3d;
     --nw:#5fc9b4; --nw-soft:#14302b;
+    --itg:#f08a6c; --itg-soft:#33201b;
   }
 }
 :root[data-theme="dark"]{
@@ -31,6 +33,7 @@
   --sek1:#f0a868; --sek1-soft:#2e2116;
   --sek2:#6cb4ec; --sek2-soft:#132a3d;
   --nw:#5fc9b4; --nw-soft:#14302b;
+  --itg:#f08a6c; --itg-soft:#33201b;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -75,6 +78,7 @@ a.card:hover .status svg{transform:translateX(3px)}
 .sek1{--accent:var(--sek1);--accent-soft:var(--sek1-soft)}
 .sek2{--accent:var(--sek2);--accent-soft:var(--sek2-soft)}
 .nw{--accent:var(--nw);--accent-soft:var(--nw-soft)}
+.itg{--accent:var(--itg);--accent-soft:var(--itg-soft)}
 
 .card.soon{border-style:dashed;background:transparent}
 .card.soon .badge{background:var(--accent-soft);color:var(--accent)}
@@ -127,6 +131,19 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-h
         <div class="badge" aria-hidden="true">9</div>
         <h3>Jahrgangsstufe 9</h3>
         <p>Wahlpflichtfach Mathematik-Informatik: Kryptographie mit interaktiven Lernkarten.</p>
+        <span class="status">Zu den Materialien
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="level itg" aria-labelledby="h-itg">
+    <div class="level-head"><h2 id="h-itg">ITG</h2><span>Informationstechnische Grundbildung</span></div>
+    <div class="grid">
+      <a class="card itg" href="ITG/">
+        <div class="badge" aria-hidden="true">ITG</div>
+        <h3>Informationstechnische Grundbildung</h3>
+        <p>Medienkompetenz: Präsentation zum Thema Cybermobbing mit Chat-Szenen, die von selbst ablaufen.</p>
         <span class="status">Zu den Materialien
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
       </a>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITG am Rhein-Gymnasium</title>
+<meta name="description" content="Materialien für die Informationstechnische Grundbildung (ITG) am Rhein-Gymnasium: Präsentation zum Thema Cybermobbing">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fa; --surface:#ffffff; --ink:#15181e; --muted:#5b6271; --line:#dfe3ea;
+  --brand:#006bb6; --brand-soft:#e3f0fa; --logo-plate:transparent; --logo-pad:0;
+  --cyber:#b8361a; --cyber-soft:#fbe9e4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1218; --surface:#171b23; --ink:#e9ecf2; --muted:#a2a9b8; --line:#2a303c;
+    --brand:#6cb4ec; --brand-soft:#132a3d; --logo-plate:#ffffff; --logo-pad:4px 8px;
+    --cyber:#f08a6c; --cyber-soft:#33201b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --surface:#171b23; --ink:#e9ecf2; --muted:#a2a9b8; --line:#2a303c;
+  --brand:#6cb4ec; --brand-soft:#132a3d; --logo-plate:#ffffff; --logo-pad:4px 8px;
+  --cyber:#f08a6c; --cyber-soft:#33201b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:inherit}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.15;margin:0;letter-spacing:-.01em}
+.container{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* Kopfzeile */
+.topbar{background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .container{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;min-height:72px;padding-top:10px;padding-bottom:10px}
+.logo{height:56px;width:auto;max-width:100%;display:block;background:var(--logo-plate);border-radius:8px;padding:var(--logo-pad)}
+.dept{font-size:14px;font-weight:600;color:var(--brand);border-left:3px solid var(--brand);padding-left:10px}
+
+/* Einleitung */
+.back{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:15px;font-weight:600;color:var(--brand);text-decoration:none;padding:6px 0}
+.back:hover{text-decoration:underline}
+.back:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:4px}
+.hero{padding:12px 0 20px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--brand);background:var(--brand-soft);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.hero h1{font-size:clamp(26px,3.6vw,36px)}
+.hero p{font-size:16px;color:var(--muted);margin:8px 0 0}
+
+/* Themenbereiche */
+.topic{padding:0 0 24px}
+.topic-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:12px}
+.topic-head h2{font-size:22px}
+.topic-head span{color:var(--muted);font-size:14px}
+
+/* Projektkarte */
+.project{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px 18px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:18px 20px}
+.project>*{grid-column:2;margin:0}
+.project>.icon{grid-column:1;grid-row:1/span 5;width:56px;height:56px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.project h3{font-size:21px}
+.project p{color:var(--muted);font-size:15.5px;line-height:1.5}
+.project ul{color:var(--muted);font-size:15.5px;line-height:1.5;padding-left:20px}
+.project li{margin:2px 0}
+.project strong{color:var(--ink);font-weight:600}
+.go{justify-self:start;margin-top:6px;display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;
+  font-weight:600;font-size:15.5px;padding:9px 16px;border-radius:10px;transition:transform .15s ease,box-shadow .15s ease}
+.go:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(15,25,45,.35)}
+.go:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.go svg{transition:transform .15s ease}
+.go:hover svg{transform:translateX(3px)}
+.cyber{--accent:var(--cyber);--accent-soft:var(--cyber-soft)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .go{color:#171b23}}
+:root[data-theme="dark"] .go{color:#171b23}
+
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.5;padding:16px 0 24px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px}
+.implink{color:var(--brand);font-weight:600}
+
+@media (max-width:560px){.logo{height:44px}.dept{font-size:13px}.project{grid-template-columns:minmax(0,1fr)}.project>*,.project>.icon{grid-column:1;grid-row:auto}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container">
+    <a href="../" aria-label="Zur Übersicht der Fachschaft Informatik"><img class="logo" src="../assets/logo-rhein-gymnasium.gif" alt="Rhein-Gymnasium" width="477" height="100"></a>
+    <span class="dept">Fachschaft Informatik</span>
+  </div>
+</header>
+
+<main class="container">
+  <a class="back" href="../">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>
+    Zurück zur Übersicht</a>
+  <section class="hero">
+    <span class="eyebrow">ITG</span>
+    <h1>Informationstechnische Grundbildung</h1>
+    <p>Hier findest du die Materialien für die Informationstechnische Grundbildung (ITG). Alle Angebote laufen direkt im Browser,
+       auch auf dem iPad, ohne Installation.</p>
+  </section>
+
+  <section class="topic cyber" aria-labelledby="t-cyber">
+    <div class="topic-head"><h2 id="t-cyber">Medienkompetenz</h2><span>Sicher und fair im Netz</span></div>
+    <article class="project">
+      <div class="icon" aria-hidden="true">
+        <!-- Sprechblase mit Warnzeichen (allgemeines Symbol) -->
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 6h22v15H13l-8 6z"/>
+          <path d="M16 10v5M16 18.5h.01"/>
+        </svg>
+      </div>
+      <h3>Cybermobbing – Wenn der Chat zur Falle wird</h3>
+      <p>Im Klassenchat der 7b geht es plötzlich gegen Lea. In vier kurzen Szenen laufen die Chats von selbst ab, und du siehst,
+         wie aus einem Foto Mobbing wird. Danach geht es um die Rollen, um das, was du tun kannst, ob als Betroffene oder als
+         Zuschauer, und wo du Hilfe bekommst. Mit den Pfeiltasten oder durch Tippen kommst du zur nächsten Folie.</p>
+      <a class="go" href="cybermobbing/">Präsentation öffnen
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot">
+    <div>Rhein-Gymnasium · Fachschaft Informatik</div>
+    <a class="implink" href="../impressum.html">Impressum</a>
+  </div>
+</footer>
+
+</body>
+</html>

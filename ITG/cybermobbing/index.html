@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybermobbing – Wenn der Chat zur Falle wird</title>
+<meta name="description" content="Präsentation zum Thema Cybermobbing mit automatisch ablaufenden Chat-Szenen, Rollen, Tipps und Hilfsangeboten">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0d0f1f;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none}
+#stage>section.active{display:flex}
+#stage aside{display:none}
+svg.xi{display:block;flex-shrink:0}
+.law{border-collapse:collapse;background:#FBFAF7;border-radius:20px;overflow:hidden}
+.law th,.law td{padding:20px 28px;border-bottom:2px solid #E2DCD0;line-height:1.35}
+.law tr:last-child td{border-bottom:0}
+
+/* Bedienleiste */
+.ui{position:fixed;z-index:10;font:600 16px/1.2 "Nunito Sans",system-ui,sans-serif}
+.btn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;
+  border:0;border-radius:12px;background:rgba(26,29,58,.78);color:#F5F2EC;font:inherit;cursor:pointer;text-decoration:none;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.btn:hover{background:rgba(26,29,58,.95)}
+.btn:focus-visible{outline:3px solid #FF8A65;outline-offset:2px}
+.btn[aria-pressed="true"]{background:#B8361A}
+#back{top:12px;left:12px}
+#bar{bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;transition:opacity .4s}
+#count{min-width:64px;text-align:center;color:#F5F2EC;background:rgba(26,29,58,.78);border-radius:12px;padding:13px 10px}
+body.idle #bar,body.idle #back{opacity:0}
+body.idle{cursor:none}
+#notes{position:fixed;z-index:11;right:12px;bottom:68px;width:min(440px,calc(100vw - 24px));max-height:45vh;overflow:auto;
+  background:#FBFAF7;color:#1A1D3A;border-radius:14px;padding:16px 18px;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;
+  box-shadow:0 12px 30px rgba(0,0,0,.4);display:none}
+#notes.open{display:block}
+#notes h2{font:700 13px/1.2 Rubik,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#B8361A;margin:0 0 6px}
+#notes p{margin:0;font-size:16px;line-height:1.5;color:#1A1D3A}
+@media (prefers-reduced-motion: reduce){#stage *{animation-duration:1ms!important}}
+</style>
+<style>
+body { font-family: 'Nunito Sans', Arial, sans-serif; color: #1A1D3A; }
+section { padding: 128px; box-sizing: border-box; background: #F5F2EC; }
+h1, h2, h3 { font-family: 'Rubik', Arial, sans-serif; color: #1A1D3A; margin: 0; }
+h1 { font-size: 120px; font-weight: 800; line-height: 1.0; }
+h2 { font-size: 72px; font-weight: 700; line-height: 1.08; }
+h3 { font-size: 44px; font-weight: 700; line-height: 1.15; }
+p { margin: 0; font-size: 32px; line-height: 1.4; color: #4A4E69; }
+
+/* ---------- Bewegung ---------- */
+@keyframes pop { from { opacity: 0; transform: translateY(28px) scale(0.94); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(36px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeAway { from { opacity: 1; } to { opacity: 0; } }
+
+.rise { animation: fadeUp 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 260ms + 200ms); }
+
+/* ---------- Grundbausteine ---------- */
+.eyebrow { font-family: 'Rubik', Arial, sans-serif; font-size: 26px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #B8361A; line-height: 1.2; }
+.head { display: flex; flex-direction: column; gap: 16px; }
+section.light { background: #F5F2EC; display: flex; flex-direction: column; gap: 48px; }
+section.tone { background: #EAE4DA; display: flex; flex-direction: column; gap: 48px; }
+
+/* ---------- Titelfolie ---------- */
+section.cover { background: #1A1D3A; display: flex; flex-direction: column; justify-content: center; }
+.cover-text { width: 960px; display: flex; flex-direction: column; gap: 28px; }
+.cover .eyebrow { color: #FF8A65; }
+.cover h1 { color: #F5F2EC; font-size: 120px; white-space: nowrap; animation: fadeUp 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 200ms; }
+.cover .lead { font-family: 'Rubik', Arial, sans-serif; font-size: 44px; font-weight: 400; color: #C9CCE0; line-height: 1.25; animation: fadeUp 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 500ms; }
+.float { position: absolute; background: #FBFAF7; border-radius: 8px 28px 28px 28px; padding: 14px 28px; box-sizing: border-box; box-shadow: 0 10px 30px rgba(10, 12, 30, 0.35); animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 750ms + 1100ms); }
+.float .ftxt { font-size: 32px; color: #1A1D3A; line-height: 1.3; white-space: nowrap; }
+.float.hot { background: #FFD9CC; }
+
+/* ---------- Definition ---------- */
+.statement { font-family: 'Rubik', Arial, sans-serif; font-size: 44px; font-weight: 500; line-height: 1.3; color: #1A1D3A; width: 1440px; }
+.statement b { color: #B8361A; font-weight: 700; }
+.tags { display: flex; flex-direction: row; gap: 32px; }
+.tag { flex: 1; background: #FBFAF7; border: 2px solid #E2DCD0; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: row; align-items: center; gap: 20px; box-sizing: border-box; }
+.tag svg.xi { width: 48px; height: 48px; color: #B8361A; }
+.tag .tagtxt { font-family: 'Rubik', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #1A1D3A; }
+.note { font-size: 32px; color: #4A4E69; width: 1300px; }
+
+/* ---------- Szenen (Film-Folien) ---------- */
+section.szene { background: #1A1D3A; padding: 64px 128px; display: flex; flex-direction: row; align-items: center; gap: 128px; }
+.side { width: 656px; display: flex; flex-direction: column; gap: 28px; }
+.side .eyebrow { color: #FF8A65; }
+.side h2 { color: #F5F2EC; }
+.side .desc { color: #C9CCE0; font-size: 32px; }
+.watch { border-left: 6px solid #FF8A65; padding-left: 28px; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.watch .wlabel { font-family: 'Rubik', Arial, sans-serif; font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #FF8A65; }
+.watch .wq { font-size: 30px; color: #F5F2EC; line-height: 1.35; }
+
+.chat { width: 880px; height: 952px; background: #E7E1D6; border-radius: 40px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; }
+.chat-head { background: #FBFAF7; padding: 20px 32px; display: flex; flex-direction: row; align-items: center; gap: 20px; border-bottom: 2px solid #D8D0C2; }
+.avatar { width: 64px; height: 64px; border-radius: 32px; background: #3D5A98; display: flex; align-items: center; justify-content: center; }
+.avatar .av { font-family: 'Rubik', Arial, sans-serif; font-weight: 700; font-size: 26px; color: #F5F2EC; line-height: 1; }
+.avatar.red { background: #B8361A; }
+.chat-titles { display: flex; flex-direction: column; gap: 2px; }
+.chat-name { font-family: 'Rubik', Arial, sans-serif; font-weight: 600; font-size: 32px; color: #1A1D3A; line-height: 1.2; }
+.chat-sub { font-size: 24px; color: #5B5F7A; line-height: 1.2; }
+.chat-body { padding: 22px 32px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+
+.msg { background: #FBFAF7; border-radius: 8px 24px 24px 24px; padding: 10px 22px 12px; max-width: 660px; box-sizing: border-box; box-shadow: 0 2px 0 rgba(26, 29, 58, 0.10); animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 1800ms + 900ms); }
+.msg .who { font-size: 24px; font-weight: 800; line-height: 1.25; color: #3D5A98; }
+.msg .txt { font-size: 28px; line-height: 1.3; color: #1A1D3A; }
+.msg .tim { color: #B8361A; }
+.msg .jonas { color: #3D5A98; }
+.msg .sara { color: #7E3F9C; }
+.msg .mia { color: #1F7A6F; }
+.msg .ben { color: #8A5A00; }
+.msg.key { border: 3px solid #2A9D8F; }
+.pic { width: 360px; height: 104px; border-radius: 14px; background: linear-gradient(135deg, #4F6BA8, #2F477F); display: flex; align-items: center; justify-content: center; margin: 6px 0 8px; }
+.pic .pictxt { font-size: 24px; font-weight: 700; color: #F5F2EC; }
+.sys { align-self: center; background: #D6CDBE; border-radius: 20px; padding: 8px 24px; animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 1800ms + 900ms); }
+.sys .systxt { font-size: 24px; color: #33364F; line-height: 1.3; }
+.sys.alarm { background: #F3C9BC; }
+
+/* ---------- Sperrbildschirm ---------- */
+.lock { width: 880px; height: 952px; border-radius: 40px; background: linear-gradient(160deg, #3A3F6E, #11132A); position: relative; box-sizing: border-box; padding: 270px 56px 40px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.clock { position: absolute; left: 0; top: 60px; width: 880px; text-align: center; font-family: 'Rubik', Arial, sans-serif; font-weight: 300; font-size: 128px; color: #F5F2EC; line-height: 1; }
+.clock.a { opacity: 0; animation: fadeAway 700ms ease both; animation-delay: 8200ms; }
+.clock.b { animation: fadeIn 700ms ease both; animation-delay: 8400ms; }
+.lockdate { position: absolute; left: 0; top: 200px; width: 880px; text-align: center; font-size: 26px; color: #C9CCE0; }
+.notif { background: #F1EEE8; border-radius: 24px; padding: 14px 26px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; animation: pop 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 1700ms + 1200ms); }
+.notif .app { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: #5B5F7A; line-height: 1.25; }
+.notif .ntxt { font-size: 28px; color: #1A1D3A; line-height: 1.3; }
+.notif.hot { background: #FFD9CC; }
+
+/* ---------- Karten ---------- */
+.cards4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 32px; }
+.role { background: #FBFAF7; border-radius: 28px; padding: 32px 32px 36px; border-top: 12px solid #B8361A; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; }
+.role.r2 { border-top-color: #E07B5A; }
+.role.r3 { border-top-color: #8C8FA8; }
+.role.r4 { border-top-color: #3D5A98; }
+.role .rwho { font-size: 26px; font-weight: 800; color: #B8361A; line-height: 1.3; }
+.role .rtxt { font-size: 28px; color: #4A4E69; line-height: 1.4; }
+.punch { font-family: 'Rubik', Arial, sans-serif; font-size: 44px; font-weight: 600; color: #1A1D3A; line-height: 1.25; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.fact { background: #FBFAF7; border-radius: 28px; padding: 36px 40px; display: flex; flex-direction: row; gap: 32px; align-items: flex-start; box-sizing: border-box; }
+.iconbox { width: 88px; height: 88px; border-radius: 24px; background: #FBE3DA; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.iconbox svg.xi { width: 48px; height: 48px; color: #B8361A; }
+.iconbox.teal { background: #D6EEE6; }
+.iconbox.teal svg.xi { color: #1F7A6F; }
+.facttext { display: flex; flex-direction: column; gap: 10px; }
+.facttext .ftext { font-size: 28px; color: #4A4E69; line-height: 1.4; }
+
+/* ---------- Schritte ---------- */
+.steps { display: flex; flex-direction: column; gap: 20px; }
+.step { background: #FBFAF7; border-radius: 24px; padding: 24px 40px; display: flex; flex-direction: row; align-items: center; gap: 40px; box-sizing: border-box; }
+.step .num { font-family: 'Rubik', Arial, sans-serif; font-size: 72px; font-weight: 800; color: #B8361A; width: 64px; line-height: 1; }
+.step .stext { display: flex; flex-direction: column; gap: 4px; }
+.step .sdesc { font-size: 28px; color: #4A4E69; line-height: 1.35; }
+
+.split { display: flex; flex-direction: row; gap: 96px; align-items: center; }
+.split-left { width: 600px; display: flex; flex-direction: column; gap: 28px; }
+.split-left .eyebrow { color: #1F7A6F; }
+.split-right { flex: 1; display: flex; flex-direction: column; gap: 18px; }
+.do { background: #FBFAF7; border-radius: 24px; padding: 24px 32px; display: flex; flex-direction: row; align-items: center; gap: 28px; box-sizing: border-box; }
+.do .dtitle { font-family: 'Rubik', Arial, sans-serif; font-size: 32px; font-weight: 600; color: #1A1D3A; line-height: 1.25; }
+.do .ddesc { font-size: 26px; color: #4A4E69; line-height: 1.35; }
+
+/* ---------- Recht ---------- */
+.law { width: 1664px; font-size: 28px; color: #1A1D3A; }
+.law th { background: #1A1D3A; color: #F5F2EC; text-align: left; }
+.law td { color: #1A1D3A; }
+.lawnote { background: #D6EEE6; border-radius: 24px; padding: 26px 36px; box-sizing: border-box; }
+.lawnote .lntxt { font-size: 30px; color: #1A1D3A; line-height: 1.4; }
+
+/* ---------- Hilfe ---------- */
+.help { background: #FBFAF7; border-radius: 28px; padding: 26px 36px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }
+section.tight { gap: 32px; }
+.help .big { font-family: 'Rubik', Arial, sans-serif; font-size: 64px; font-weight: 800; color: #B8361A; line-height: 1.05; }
+.help .htext { font-size: 28px; color: #4A4E69; line-height: 1.4; }
+.helprow { display: flex; flex-direction: row; align-items: center; gap: 20px; }
+.helprow svg.xi { width: 44px; height: 44px; color: #1F7A6F; }
+.emergency { font-size: 28px; color: #1A1D3A; }
+
+/* ---------- Schluss ---------- */
+section.finale { background: #B8361A; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.finale .eyebrow { color: #FBE3DA; }
+.bigbubble { align-self: flex-start; background: #FBFAF7; border-radius: 12px 56px 56px 56px; padding: 40px 64px 48px; box-shadow: 0 16px 40px rgba(60, 10, 0, 0.30); animation: pop 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 700ms; }
+.bigbubble .bbtxt { font-family: 'Rubik', Arial, sans-serif; font-size: 120px; font-weight: 700; color: #1A1D3A; line-height: 1.1; }
+.finale .closer { font-family: 'Rubik', Arial, sans-serif; font-size: 72px; font-weight: 600; color: #F5F2EC; line-height: 1.2; animation: fadeUp 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: 2200ms; }
+
+</style>
+</head>
+<body>
+<a id="back" class="ui btn" href="../">← Zurück zu ITG</a>
+
+<div id="stage">
+<section id="cover" class="cover" lang="de" data-transition="fade">
+<div class="cover-text">
+<p class="eyebrow">Medienkompetenz</p>
+<h1>Cybermobbing</h1>
+<p class="lead">Wenn der Chat zur Falle wird</p>
+</div>
+<div class="float" style="--i:0; left:1150px; top:150px; width:600px;"><p class="ftxt">Wie peinlich bist du denn? 😂</p></div>
+<div class="float hot" style="--i:1; left:1270px; top:300px; width:480px;"><p class="ftxt">Keiner will dich hier.</p></div>
+<div class="float" style="--i:2; left:1120px; top:450px; width:400px;"><p class="ftxt">Schick das weiter!</p></div>
+<div class="float" style="--i:3; left:1540px; top:560px; width:200px;"><p class="ftxt">😂😂😂</p></div>
+<div class="float" style="--i:4; left:1170px; top:680px; width:570px;"><p class="ftxt">Wer hat die eingeladen? 🙄</p></div>
+<div class="float hot" style="--i:5; left:1440px; top:820px; width:300px;"><p class="ftxt">Lösch dich.</p></div>
+<aside>Einstieg: Die Sprechblasen erscheinen nacheinander von selbst. Kurz wirken lassen, dann fragen: „Habt ihr solche Nachrichten schon mal gelesen – über euch oder über andere?“ Keine Namen nennen lassen. Hinweis an die Klasse: Alle Personen in den folgenden Szenen sind erfunden.</aside>
+</section>
+<section id="was" class="light" lang="de" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Worum geht’s?</p>
+<h2>Was ist Cybermobbing?</h2>
+</div>
+<p class="statement rise" style="--i:0">Jemand wird über Handy oder Internet <b>absichtlich</b> und <b>immer wieder</b> fertiggemacht.</p>
+<div class="tags">
+<div class="tag rise" style="--i:2"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><p class="tagtxt">Beleidigen</p></div>
+<div class="tag rise" style="--i:3"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><p class="tagtxt">Bloßstellen</p></div>
+<div class="tag rise" style="--i:4"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg><p class="tagtxt">Bedrohen</p></div>
+<div class="tag rise" style="--i:5"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg><p class="tagtxt">Ausgrenzen</p></div>
+</div>
+<p class="note rise" style="--i:7">Es passiert dort, wo ihr sowieso seid: im Klassenchat, in Kommentaren, beim Zocken, über Fake-Profile oder anonyme Nummern.</p>
+<aside>Die Definition steht zuerst, dann erscheinen die vier Formen. Wichtig: „absichtlich“ und „immer wieder“ unterscheiden Mobbing von einem einmaligen Streit. Frage an die Klasse: „Wo habt ihr so etwas schon beobachtet?“ Antworten an der Tafel sammeln (Plattformen, Formen).</aside>
+</section>
+<section id="szene1" class="szene" lang="de" data-transition="fade">
+<div class="side">
+<p class="eyebrow">Szene 1</p>
+<h2>Das Foto</h2>
+<p class="desc">Ein ganz normaler Abend im Klassenchat der 7b. Bis Tim ein Foto schickt.</p>
+<div class="watch">
+<p class="wlabel">Achte darauf</p>
+<p class="wq">Wer macht was – und wer macht gar nichts?</p>
+</div>
+</div>
+<div class="chat">
+<div class="chat-head">
+<div class="avatar"><p class="av">7b</p></div>
+<div class="chat-titles"><p class="chat-name">Klasse 7b 📚</p><p class="chat-sub">31 Mitglieder</p></div>
+</div>
+<div class="chat-body">
+<div class="msg" style="--i:0"><p class="who jonas">Jonas</p><p class="txt">Hat jemand die Mathe-Hausaufgaben?</p></div>
+<div class="msg" style="--i:1"><p class="who mia">Mia</p><p class="txt">S. 84, Nr. 3–5 👍</p></div>
+<div class="msg" style="--i:2"><p class="who tim">Tim</p><div class="pic"><p class="pictxt">📷 Foto</p></div><p class="txt">Lea beim Sport 😂😂😂</p></div>
+<div class="msg" style="--i:3"><p class="who jonas">Jonas</p><p class="txt">OMG 😂</p></div>
+<div class="msg" style="--i:4"><p class="who sara">Sara</p><p class="txt">Wie peinlich ist die denn 🙈</p></div>
+<div class="msg" style="--i:5"><p class="who tim">Tim</p><p class="txt">Schickt das weiter, das muss jeder sehen 😂</p></div>
+<div class="sys alarm" style="--i:6.4"><p class="systxt">Lea hat die Gruppe verlassen</p></div>
+</div>
+</div>
+<aside>Der Chat läuft von selbst ab (ca. 13 Sekunden). Erst einmal nur zuschauen lassen. Zum erneuten Abspielen eine Folie zurück und wieder vor. Danach fragen: Was ist hier passiert? Wie fühlt sich Lea? Die anderen 26 Mitglieder haben nichts geschrieben – sind sie unbeteiligt? Hinweis: Personen und Chat sind erfunden.</aside>
+</section>
+<section id="rollen" class="light" lang="de" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Szene 1 auswerten</p>
+<h2>Wer spielt welche Rolle?</h2>
+</div>
+<div class="cards4">
+<div class="role rise" style="--i:0"><h3>Täter</h3><p class="rwho">Tim</p><p class="rtxt">Startet es, treibt es an und setzt andere unter Druck.</p></div>
+<div class="role r2 rise" style="--i:1"><h3>Mitläufer</h3><p class="rwho">Jonas, Sara</p><p class="rtxt">Lachen mit, kommentieren und leiten weiter.</p></div>
+<div class="role r3 rise" style="--i:2"><h3>Zuschauer</h3><p class="rwho">26 andere im Chat</p><p class="rtxt">Lesen mit, sagen nichts – und lassen es so weiterlaufen.</p></div>
+<div class="role r4 rise" style="--i:3"><h3>Betroffene</h3><p class="rwho">Lea</p><p class="rtxt">Fühlt sich bloßgestellt, allein und ohne Ausweg.</p></div>
+</div>
+<p class="punch rise" style="--i:6">Jedes 😂, jedes Weiterleiten, jedes Schweigen ist eine Entscheidung.</p>
+<aside>Die vier Rollen nacheinander besprechen. Kernbotschaft: Mobbing funktioniert nur mit Publikum. Die größte Gruppe sind die Zuschauer – und genau sie könnten am meisten verändern. Frage: „Welche Rolle hat Mia gespielt?“ (Sie hat nichts zum Foto geschrieben – sie war Zuschauerin.)</aside>
+</section>
+<section id="szene2" class="szene" lang="de" data-transition="fade">
+<div class="side">
+<p class="eyebrow">Szene 2</p>
+<h2>Ausgeschlossen</h2>
+<p class="desc">Zwei Tage später. Tim gründet eine neue Gruppe – fast die ganze Klasse ist drin. Lea nicht.</p>
+<div class="watch">
+<p class="wlabel">Achte darauf</p>
+<p class="wq">Wie wird Mia dazu gebracht, mitzumachen?</p>
+</div>
+</div>
+<div class="chat">
+<div class="chat-head">
+<div class="avatar red"><p class="av">🚫</p></div>
+<div class="chat-titles"><p class="chat-name">7b ohne Lea 🚫</p><p class="chat-sub">30 Mitglieder</p></div>
+</div>
+<div class="chat-body">
+<div class="sys" style="--i:0"><p class="systxt">Tim hat die Gruppe „7b ohne Lea 🚫“ erstellt</p></div>
+<div class="sys" style="--i:0.7"><p class="systxt">Tim hat dich hinzugefügt</p></div>
+<div class="msg" style="--i:1.5"><p class="who sara">Sara</p><p class="txt">Endlich ohne die 🙄</p></div>
+<div class="msg" style="--i:2.5"><p class="who jonas">Jonas</p><p class="txt">Freitag Party bei mir! Aber Lea nix sagen 🤫</p></div>
+<div class="msg" style="--i:3.5"><p class="who mia">Mia</p><p class="txt">Hm … ist das nicht ziemlich fies?</p></div>
+<div class="msg" style="--i:4.5"><p class="who tim">Tim</p><p class="txt">Wer Lea was verrät, fliegt auch raus.</p></div>
+<div class="msg" style="--i:5.7"><p class="who mia">Mia</p><p class="txt">… ok 🤐</p></div>
+</div>
+</div>
+<aside>Ausgrenzung ist auch Cybermobbing – selbst ohne ein einziges Schimpfwort. Mia hat Zweifel, knickt aber ein, weil Tim droht. Fragen: Warum gibt Mia nach? Wie hätte sie reagieren können? Was bedeutet es für Lea, dass alle von der Party wissen – nur sie nicht?</aside>
+</section>
+<section id="szene3" class="szene" lang="de" data-transition="fade">
+<div class="side">
+<p class="eyebrow">Szene 3</p>
+<h2>Nach Mitternacht</h2>
+<p class="desc">Lea liegt im Bett. Das Handy hört nicht auf zu leuchten.</p>
+<div class="watch">
+<p class="wlabel">Achte darauf</p>
+<p class="wq">Warum ist das schlimmer als Ärger auf dem Schulhof?</p>
+</div>
+</div>
+<div class="lock">
+<p class="clock a">23:47</p>
+<p class="clock b">00:31</p>
+<p class="lockdate">Dienstag</p>
+<div class="notif" style="--i:0"><p class="app">KLASSE 7B</p><p class="ntxt">Tim: Hat jemand noch das Foto? 😂</p></div>
+<div class="notif hot" style="--i:1"><p class="app">UNBEKANNTE NUMMER</p><p class="ntxt">Alle lachen über dich.</p></div>
+<div class="notif" style="--i:2"><p class="app">FOTO-APP</p><p class="ntxt">„lea_7b_fake“ hat ein Bild von dir gepostet</p></div>
+<div class="notif" style="--i:3"><p class="app">KLASSE 7B</p><p class="ntxt">27 neue Nachrichten</p></div>
+<div class="notif hot" style="--i:4"><p class="app">UNBEKANNTE NUMMER</p><p class="ntxt">Komm morgen lieber nicht.</p></div>
+<div class="notif" style="--i:5"><p class="app">FOTO-APP</p><p class="ntxt">48 Personen gefällt der Beitrag</p></div>
+</div>
+<aside>Die Benachrichtigungen laufen nacheinander ein, nach etwa 8 Sekunden springt die Uhr von 23:47 auf 00:31. Kurz Stille lassen. Fragen: Was ist anders als beim Mobbing auf dem Schulhof? (Es geht rund um die Uhr weiter, auch zu Hause; viele schauen zu; Absender verstecken sich hinter Fake-Profilen und unbekannten Nummern.) Überleitung zur nächsten Folie.</aside>
+</section>
+<section id="anders" class="tone" lang="de" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Szene 3 auswerten</p>
+<h2>Was macht Cybermobbing so heftig?</h2>
+</div>
+<div class="grid2">
+<div class="fact rise" style="--i:0"><div class="iconbox"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="facttext"><h3>Rund um die Uhr</h3><p class="ftext">Es hört nach der Schule nicht auf. Das Handy ist immer dabei – auch nachts im Bett.</p></div></div>
+<div class="fact rise" style="--i:1"><div class="iconbox"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></div><div class="facttext"><h3>Riesiges Publikum</h3><p class="ftext">Ein Klick, und 30 oder 3.000 Leute sehen es. Jedes Like macht es größer.</p></div></div>
+<div class="fact rise" style="--i:2"><div class="iconbox"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="facttext"><h3>Versteckte Täter</h3><p class="ftext">Fake-Profile und unbekannte Nummern machen Täter mutiger – und Betroffene hilfloser.</p></div></div>
+<div class="fact rise" style="--i:3"><div class="iconbox"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><div class="facttext"><h3>Das Netz vergisst nicht</h3><p class="ftext">Screenshots bleiben, auch wenn das Original längst gelöscht ist.</p></div></div>
+</div>
+<aside>Die vier Besonderheiten erscheinen nacheinander. Mit den Antworten der Klasse zu Szene 3 abgleichen. Ergänzend: Täter sehen die Reaktion der Betroffenen oft nicht – das senkt die Hemmschwelle.</aside>
+</section>
+<section id="szene4" class="szene" lang="de" data-transition="fade">
+<div class="side">
+<p class="eyebrow">Szene 4</p>
+<h2>Jemand sagt Stopp</h2>
+<p class="desc">Eine Woche später. Tim versucht es wieder. Diesmal läuft es anders.</p>
+<div class="watch">
+<p class="wlabel">Achte darauf</p>
+<p class="wq">Was verändert ein einziger mutiger Satz?</p>
+</div>
+</div>
+<div class="chat">
+<div class="chat-head">
+<div class="avatar"><p class="av">7b</p></div>
+<div class="chat-titles"><p class="chat-name">Klasse 7b 📚</p><p class="chat-sub">31 Mitglieder</p></div>
+</div>
+<div class="chat-body">
+<div class="msg" style="--i:0"><p class="who tim">Tim</p><p class="txt">Hab noch ein Video von Lea 😂😂</p></div>
+<div class="msg" style="--i:1"><p class="who sara">Sara</p><p class="txt">Her damit!</p></div>
+<div class="msg key" style="--i:2.2"><p class="who mia">Mia</p><p class="txt">Nein. Hört auf. Das ist nicht lustig, das ist Mobbing.</p></div>
+<div class="msg" style="--i:3.4"><p class="who jonas">Jonas</p><p class="txt">Mia hat recht. Lösch das, Tim.</p></div>
+<div class="msg" style="--i:4.2"><p class="who ben">Ben</p><p class="txt">Seh ich genauso ✋</p></div>
+<div class="msg" style="--i:5.2"><p class="who sara">Sara</p><p class="txt">Ok … war echt blöd von mir 😕</p></div>
+<div class="sys" style="--i:6.4"><p class="systxt">Tim hat eine Nachricht gelöscht</p></div>
+</div>
+</div>
+<aside>Die Wende: Mia widerspricht – und plötzlich trauen sich auch andere. Fragen: Warum war es für Mia schwer, als Erste etwas zu sagen? Was passiert, sobald einer anfängt? Ergänzung zum Erzählen: Danach schreibt Mia Lea privat und bietet an, gemeinsam zur Vertrauenslehrkraft zu gehen.</aside>
+</section>
+<section id="betroffen" class="light" lang="de" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Was tun?</p>
+<h2>Wenn du selbst betroffen bist</h2>
+</div>
+<div class="steps">
+<div class="step rise" style="--i:0"><p class="num">1</p><div class="stext"><h3>Nicht antworten</h3><p class="sdesc">Zurückschimpfen gibt den Tätern genau die Reaktion, die sie wollen.</p></div></div>
+<div class="step rise" style="--i:1"><p class="num">2</p><div class="stext"><h3>Beweise sichern</h3><p class="sdesc">Screenshots machen – mit Datum, Uhrzeit und Namen bzw. Profil.</p></div></div>
+<div class="step rise" style="--i:2"><p class="num">3</p><div class="stext"><h3>Blockieren und melden</h3><p class="sdesc">Absender sperren und Beiträge direkt bei der App oder Plattform melden.</p></div></div>
+<div class="step rise" style="--i:3"><p class="num">4</p><div class="stext"><h3>Darüber reden</h3><p class="sdesc">Eltern, Vertrauenslehrkraft oder Freund:innen einweihen. Du bist nicht schuld.</p></div></div>
+</div>
+<aside>Reihenfolge betonen: erst Beweise sichern, dann blockieren – sonst sind die Nachrichten vielleicht weg. „Du bist nicht schuld“ ausdrücklich sagen: Viele Betroffene schämen sich und schweigen deshalb.</aside>
+</section>
+<section id="zuschauer" class="tone" lang="de" data-transition="fade">
+<div class="split">
+<div class="split-left">
+<p class="eyebrow">Wenn du es mitbekommst</p>
+<h2>Zuschauer haben die meiste Macht.</h2>
+<p class="desc rise" style="--i:0">Mobbing braucht Publikum. Wer nicht mitmacht, nimmt den Tätern die Bühne.</p>
+</div>
+<div class="split-right">
+<div class="do rise" style="--i:1"><div class="iconbox teal"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H3V10z"/><path d="M7 10l4-7c1.7 0 3 1.3 3 3v3h5.5a2 2 0 0 1 2 2.3l-1.3 8A2 2 0 0 1 18.2 21H7"/></svg></div><div class="stext"><p class="dtitle">Nicht liken, nicht weiterleiten</p><p class="ddesc">Kein 😂, kein Screenshot, kein Teilen.</p></div></div>
+<div class="do rise" style="--i:2"><div class="iconbox teal"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></div><div class="stext"><p class="dtitle">Widersprechen – wie Mia</p><p class="ddesc">Ein Satz reicht: „Hört auf, das ist nicht lustig.“</p></div></div>
+<div class="do rise" style="--i:3"><div class="iconbox teal"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 3 3 7z"/><path d="M21 3L10 13.5"/></svg></div><div class="stext"><p class="dtitle">Der betroffenen Person schreiben</p><p class="ddesc">„Ich find das nicht okay. Kann ich dir helfen?“</p></div></div>
+<div class="do rise" style="--i:4"><div class="iconbox teal"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></div><div class="stext"><p class="dtitle">Erwachsene einschalten</p><p class="ddesc">Das ist kein Petzen – das ist Hilfe holen.</p></div></div>
+</div>
+</div>
+<aside>Rückbezug auf Szene 4: Mia hat genau das getan. Mögliche Übung: Die Klasse formuliert in Partnerarbeit eigene Sätze, mit denen man in einem Chat widersprechen kann, ohne selbst zu beleidigen.</aside>
+</section>
+<section id="recht" class="light" lang="de" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Kein Spaß</p>
+<h2>Vieles davon ist strafbar</h2>
+</div>
+<table class="law rise" style="--i:0">
+<tr><th style="width:58%">Was passiert</th><th>Was das Gesetz dazu sagt</th></tr>
+<tr><td>Jemanden beschimpfen und beleidigen</td><td>Beleidigung (§ 185 StGB)</td></tr>
+<tr><td>Lügen und Gerüchte über jemanden verbreiten</td><td>Üble Nachrede, Verleumdung (§§ 186, 187 StGB)</td></tr>
+<tr><td>Peinliche Fotos oder Videos ohne Erlaubnis verbreiten</td><td>Recht am eigenen Bild (§§ 22, 33 KUG), ggf. § 201a StGB</td></tr>
+<tr><td>Jemandem drohen</td><td>Bedrohung (§ 241 StGB)</td></tr>
+<tr><td>Jemanden mit Drohungen zu etwas zwingen</td><td>Nötigung (§ 240 StGB)</td></tr>
+</table>
+<div class="lawnote rise" style="--i:2"><p class="lntxt">Ein eigenes Gesetz gegen Cybermobbing gibt es in Deutschland bisher nicht. Aber: <b>Ab 14 Jahren</b> kann man für diese Taten bestraft werden.</p></div>
+<aside>Ziel ist nicht Abschreckung allein, sondern Klarheit: Was online passiert, ist nicht „nur Spaß“. Ab 14 Jahren ist man strafmündig (§ 19 StGB). Auch Jüngere können zivilrechtlich haften, und die Schule kann Ordnungsmaßnahmen ergreifen. Hinweis: Auch das Weiterleiten eines Fotos kann eine Rechtsverletzung sein, nicht nur das Erstellen.</aside>
+</section>
+<section id="hilfe" class="tone tight" lang="de" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Du bist nicht allein</p>
+<h2>Hier bekommst du Hilfe</h2>
+</div>
+<div class="grid2">
+<div class="help rise" style="--i:0"><div class="helprow"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><h3>Nummer gegen Kummer</h3></div><p class="big">116 111</p><p class="htext">Mo–Sa 14–20 Uhr · anonym und kostenlos · auch per Chat und Mail</p></div>
+<div class="help rise" style="--i:1"><div class="helprow"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><h3>JUUUPORT</h3></div><p class="big">juuuport.de</p><p class="htext">Jugendliche helfen Jugendlichen bei Stress im Netz – online.</p></div>
+<div class="help rise" style="--i:2"><div class="helprow"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg><h3>Hier an der Schule</h3></div><p class="htext">Sprich die Vertrauenslehrkraft oder die Schulsozialarbeit an. Sie hören dir zu und helfen weiter.</p></div>
+<div class="help rise" style="--i:3"><div class="helprow"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><h3>Zu Hause</h3></div><p class="htext">Eltern oder andere Erwachsene, denen du vertraust. Allein musst du da nicht durch.</p></div>
+</div>
+<p class="emergency rise" style="--i:5">Wenn jemand in Gefahr ist: sofort die Polizei unter <b>110</b> anrufen.</p>
+<aside>Die Ansprechpersonen der Schule (Name, Raum) im Unterricht mündlich ergänzen. Die Nummer gegen Kummer ist laut Verein montags bis samstags von 14 bis 20 Uhr erreichbar, die Online-Beratung über nummergegenkummer.de. Gut wäre, die Kontakte zusätzlich als Zettel oder im Klassenraum auszuhängen.</aside>
+</section>
+<section id="ende" class="finale" lang="de">
+<p class="eyebrow">Ein Satz zum Mitnehmen</p>
+<div class="bigbubble"><p class="bbtxt">Hört auf.<br>Das ist nicht lustig.</p></div>
+<p class="closer">Sei kein Zuschauer.</p>
+<aside>Abschluss: Die Sprechblase erscheint, danach die Botschaft. Rückbezug auf Mia in Szene 4. Mögliche Abschlussrunde: Jede und jeder schreibt einen eigenen Satz auf, den sie oder er in einem Chat sagen würde, wenn jemand fertiggemacht wird.</aside>
+</section>
+</div>
+
+<div id="bar" class="ui" role="toolbar" aria-label="Präsentation steuern">
+  <button class="btn" id="prev" type="button" aria-label="Vorherige Folie">◀</button>
+  <span id="count" aria-live="polite">1 / 13</span>
+  <button class="btn" id="next" type="button" aria-label="Nächste Folie">▶</button>
+  <button class="btn" id="auto" type="button" aria-pressed="false" title="Folien automatisch weiterschalten (A)">Automatisch</button>
+  <button class="btn" id="replay" type="button" title="Folie neu abspielen (R)" aria-label="Folie neu abspielen">↻</button>
+  <button class="btn" id="notesBtn" type="button" aria-pressed="false" title="Hinweise für Lehrkräfte (N)">Hinweise</button>
+  <button class="btn" id="fs" type="button" title="Vollbild (F)" aria-label="Vollbild">⛶</button>
+</div>
+<div id="notes" role="region" aria-label="Hinweise für Lehrkräfte"><h2>Hinweise für Lehrkräfte</h2><p id="notesTxt"></p></div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=[].slice.call(stage.children);
+  var count=document.getElementById('count');
+  var notes=document.getElementById('notes'), notesTxt=document.getElementById('notesTxt');
+  var autoBtn=document.getElementById('auto'), notesBtn=document.getElementById('notesBtn');
+  var cur=0, timer=null;
+
+  function fit(){
+    var s=Math.min(innerWidth/1920, innerHeight/1080);
+    stage.style.transform='scale('+s+') translate(-50%,-50%)';
+  }
+  // Dauer bis alle Animationen einer Folie fertig sind, plus Zeit zum Lesen
+  function duration(el){
+    var end=0;
+    el.querySelectorAll('*').forEach(function(n){
+      var cs=getComputedStyle(n);
+      if(cs.animationName==='none') return;
+      var d=parseFloat(cs.animationDelay)*(cs.animationDelay.indexOf('ms')>0?1:1000);
+      var t=parseFloat(cs.animationDuration)*(cs.animationDuration.indexOf('ms')>0?1:1000);
+      end=Math.max(end,d+t);
+    });
+    return end+(el.classList.contains('szene')?5000:9000);
+  }
+  function show(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides[cur].classList.remove('active');
+    cur=i;
+    var el=slides[cur];
+    el.classList.add('active');
+    count.textContent=(cur+1)+' / '+slides.length;
+    var a=el.querySelector('aside');
+    notesTxt.textContent=a?a.textContent:'';
+    history.replaceState(null,'','#'+(cur+1));
+    schedule();
+  }
+  function replay(){
+    var el=slides[cur];
+    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(autoBtn.getAttribute('aria-pressed')!=='true') return;
+    if(cur>=slides.length-1) return;
+    timer=setTimeout(function(){show(cur+1);},duration(slides[cur]));
+  }
+  function toggle(btn){ var on=btn.getAttribute('aria-pressed')!=='true'; btn.setAttribute('aria-pressed',on); return on; }
+  function toggleNotes(){ notes.classList.toggle('open',toggle(notesBtn)); }
+  function toggleAuto(){ toggle(autoBtn); schedule(); }
+  function fullscreen(){
+    var d=document, e=d.documentElement;
+    if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
+    else if(e.requestFullscreen||e.webkitRequestFullscreen){(e.requestFullscreen||e.webkitRequestFullscreen).call(e);}
+  }
+
+  document.getElementById('prev').onclick=function(){show(cur-1);};
+  document.getElementById('next').onclick=function(){show(cur+1);};
+  document.getElementById('replay').onclick=replay;
+  document.getElementById('fs').onclick=fullscreen;
+  autoBtn.onclick=toggleAuto;
+  notesBtn.onclick=toggleNotes;
+
+  document.addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||(k===' '&&e.target.tagName!=='BUTTON')){show(cur+1);e.preventDefault();}
+    else if(k==='ArrowLeft'||k==='PageUp'){show(cur-1);e.preventDefault();}
+    else if(k==='Home'){show(0);}
+    else if(k==='End'){show(slides.length-1);}
+    else if(k==='f'||k==='F'){fullscreen();}
+    else if(k==='n'||k==='N'){toggleNotes();}
+    else if(k==='a'||k==='A'){toggleAuto();}
+    else if(k==='r'||k==='R'){replay();}
+  });
+  // Tippen: rechte Hälfte vor, linke Hälfte zurück; Wischen
+  var sx=null, sy=null;
+  stage.parentNode.addEventListener('click',function(e){
+    if(e.target.closest('.ui,#notes')) return;
+    if(e.clientX>innerWidth/2) show(cur+1); else show(cur-1);
+  });
+  addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  addEventListener('touchend',function(e){
+    if(sx===null) return;
+    var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){show(cur+(dx<0?1:-1));}
+  },{passive:true});
+  // Leiste nach kurzer Zeit ausblenden
+  var idle;
+  function wake(){document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){
+    if(!document.querySelector('.ui:focus-within')) document.body.classList.add('idle');},3000);}
+  ['mousemove','touchstart','keydown'].forEach(function(t){addEventListener(t,wake,{passive:true});});
+
+  addEventListener('resize',fit);
+  fit(); wake();
+  var start=parseInt(location.hash.slice(1),10);
+  if(/[?&]auto=1/.test(location.search)) autoBtn.setAttribute('aria-pressed','true');
+  slides[0].classList.add('active');
+  show(start>0?start-1:0);
+})();
+</script>
+</body>
+</html>
