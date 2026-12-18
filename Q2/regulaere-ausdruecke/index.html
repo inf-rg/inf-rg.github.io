@@ -90,24 +90,29 @@
   @media (max-width: 640px) { table.wl .wl-btns { white-space: normal; } }
   .hidden { display: none !important; }
   footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 30px; }
-  @media print {
-    @page { margin: 14mm 12mm; }
-    header { background: none; color: #000; padding: 0 0 8px; } header p { color: #333; }
-    .toolbar, .actions, .toolhint, .back { display: none !important; }
-    .tester { display: none !important; }
-    .grid { display: block; } .task { break-inside: avoid; margin-bottom: 10px; border-left-width: 4px; }
-    .solution { display: none !important; }
-    body.print-solutions .solution { display: block !important; background: #f1f4fa; }
-    body.print-solutions .tester.has-entries { display: block !important; border-style: solid; }
-    .tester .symbols, .tester .tester-row, .tester .result, .wl-add, .wl-run { display: none !important; }
-    .wl-btns button:not(.active) { display: none; }
-    .wl-btns button.active { border: none; padding: 0; min-height: 0; background: none; color: #000; font-weight: 600; }
-    .wl-word input { border: none; padding: 0; min-height: 0; }
-    .wl-part:not(.has-entries), .hist:not(.has-entries) { display: none; }
-    body { background: #fff; font-size: 11pt; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    details.box { break-after: page; }
-  }
+  @media print { .toolbar, .actions, .tester, .tips, .note { display: none !important; } }
+  .note { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px;
+          border-radius: 12px; font-size: 16px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; max-width: 90vw; }
+  .note.show { opacity: 1; } .note.bad { background: var(--bad); }
+  .tips { display: none; margin-top: 10px; background: var(--l2-soft); border-left: 4px solid var(--l2); border-radius: 8px; padding: 6px 14px; }
+  .tips.show { display: block; } .tips ol { margin: 4px 0; padding-left: 22px; } .tips li { margin: 3px 0; }
+  .btn-tip { border-color: var(--l2); } .btn-tip:disabled { opacity: .6; cursor: default; }
+  table.wl.parts .wl-nr { width: 30%; color: var(--ink); font-size: 14px; }
+  table.wl.parts .wl-word { width: 30%; }
+  .pdf-holder { position: fixed; left: -10000px; top: 0; width: 700px; background: #fff; }
+  .pdf { width: 700px; padding: 0 2px; color: #111; font-size: 13px; line-height: 1.45; background: #fff; }
+  .pdf h1 { font-size: 20px; margin: 0 0 2px; } .pdf-meta { color: #555; margin: 0 0 12px; }
+  .pdf-task { border-top: 2px solid #ccd; padding-top: 8px; margin-top: 12px; }
+  .pdf h2 { font-size: 15px; margin: 0 0 4px; } .pdf h3 { font-size: 13px; margin: 8px 0 3px; color: #2457c5; }
+  .pdf-score { color: #555; font-weight: normal; margin-left: 8px; }
+  .pdf-tab { border-collapse: collapse; width: 100%; } .pdf-tab td { border-bottom: 1px solid #dde; padding: 3px 6px; vertical-align: top; }
+  .pdf-tab td.ok { color: #2e8b57; font-weight: 700; } .pdf-tab td.bad { color: #c0392b; font-weight: 700; }
+  .pdf-part { font-weight: 600; background: #f3f5f9; }
+  .pdf-sol { background: #f1f4fa; padding: 6px 10px; border-radius: 6px; }
+  .pdf .re { background: #eef1f6; white-space: normal; }
+  .pdf-tab td:first-child { width: 42%; } .pdf-tab td:nth-child(2) { width: 24px; text-align: center; }
+  .pdf-text, .pdf-sol { overflow-wrap: anywhere; }
+  .pdf table.dea th, .pdf table.dea td { border: 1px solid #ccd; padding: 2px 8px; }
   .back { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0 4px; color: #c9d1de; font-weight: 600; text-decoration: none; }
   .back:hover { color: #fff; text-decoration: underline; }
   .back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
@@ -202,11 +207,14 @@
   <span class="count" id="count"></span>
   <span class="spacer"></span>
   <button id="toggleAll">Alle Lösungen zeigen</button>
-  <button id="printBtn">Aufgaben drucken</button>
-  <button id="printSolBtn">PDF mit Lösungen</button>
+  <button id="saveBtn" title="Bearbeitungsstand als JSON-Datei speichern">Stand speichern</button>
+  <button id="loadBtn" title="Gespeicherte JSON-Datei laden">Stand laden</button>
+  <input type="file" id="loadInput" accept=".json,application/json" hidden>
+  <button id="pdfBtn" title="PDF mit allen selbst bearbeiteten Aufgaben">PDF herunterladen</button>
 </div>
+<div id="note" class="note" role="status" aria-live="polite"></div>
 
-<p class="src" style="margin-top:-6px">In den Aufgaben gilt die Schreibweise nach inf-schule (<span class="re">+</span> = oder, <span class="re">λ</span> = leeres Wort), sofern nichts anderes angegeben ist. <span class="re">Z</span> steht abkürzend für <span class="re">(0+1+2+3+4+5+6+7+8+9)</span>, <span class="re">P</span> für <span class="re">(1+2+…+9)</span>. Unter „Ausdruck testen“ wird dein eigener Ausdruck mit allen kurzen Wörtern gegen die Musterlösung geprüft (Z und P dort bitte ausschreiben).</p>
+<p class="src" style="margin-top:-6px">In den Aufgaben gilt die Schreibweise nach inf-schule (<span class="re">+</span> = oder, <span class="re">λ</span> = leeres Wort), sofern nichts anderes angegeben ist. <span class="re">Z</span> steht abkürzend für <span class="re">(0+1+2+3+4+5+6+7+8+9)</span>, <span class="re">P</span> für <span class="re">(1+2+…+9)</span>. Unter „Ausdruck testen“ wird dein eigener Ausdruck mit allen kurzen Wörtern gegen die Musterlösung geprüft (Z und P dort bitte ausschreiben). Zu den ★★- und ★★★-Aufgaben gibt es gestufte Tipps. Dein Stand bleibt im Browser erhalten, lässt sich als JSON-Datei speichern und wieder laden. „PDF herunterladen“ erstellt ein PDF mit allen Aufgaben, die du selbst bearbeitet hast.</p>
 
 <div class="grid" id="grid"></div>
 
@@ -314,12 +322,12 @@ const TASKS = [
   text:`Gib die Sprachen in Mengenschreibweise mit Hochzahlen an:<ol type="a"><li><span class="re">(aa)*b</span></li><li><span class="re">a*ba*</span></li><li><span class="re">ab(ab)*</span></li><li><span class="re">0*11*</span></li></ol>`,
   sol:`a) {a²ⁿb | n ≥ 0} · b) {aⁿbaᵐ | n, m ≥ 0} · c) {(ab)ⁿ | n ≥ 1} · d) {0ⁿ1ᵐ | n ≥ 0, m ≥ 1}.<br>Bei b) braucht man zwei verschiedene Variablen, weil die Anzahlen unabhängig sind.` },
 { level:2, dir:W2R, topic:"Anwendung: Raumnummern",
-  text:`Raumnummern bestehen aus einem Gebäudebuchstaben A, B oder C, der Etage 0 bis 3 und einer zweistelligen Raumnummer 00 bis 99 (z.&nbsp;B. <span class="re">A123</span>, <span class="re">C005</span>). Gib einen regulären Ausdruck in der Schreibweise nach inf-schule <strong>und</strong> in der Praxis-Schreibweise an.`,
-  sol:`inf-schule: <span class="re">(A+B+C)(0+1+2+3)ZZ</span><br>Praxis: <span class="re">[ABC][0-3][0-9][0-9]</span> oder <span class="re">[A-C][0-3][0-9]{2}</span><br>Die Sprache ist endlich: 3 · 4 · 10 · 10 = 1200 Wörter.`,
+  text:`Raumnummern bestehen aus einem Gebäudebuchstaben A, B oder C, der Etage 0 bis 3 und einer zweistelligen Raumnummer 00 bis 99 (z.&nbsp;B. <span class="re">A123</span>, <span class="re">C005</span>). Gib einen regulären Ausdruck an, der genau die gültigen Raumnummern beschreibt.`,
+  sol:`<span class="re">(A+B+C)(0+1+2+3)ZZ</span> mit <span class="re">Z = (0+1+…+9)</span>.<br>Die Sprache ist endlich: 3 · 4 · 10 · 10 = 1200 Wörter.`,
   ref:`(A+B+C)(0+1+2+3)${Z}${Z}`, alpha:["A","B","C",...DIG] },
 { level:2, dir:W2R, topic:"Anwendung: ganze Zahlen",
   text:`Gib einen regulären Ausdruck für ganze Zahlen in Dezimalschreibweise an: optional ein Minuszeichen <span class="re">−</span>, keine führenden Nullen, die Zahl 0 ist erlaubt (auch <span class="re">−0</span> darf akzeptiert werden).`,
-  sol:`<span class="re">(−+λ)(0+PZ*)</span>, in Praxis-Schreibweise <span class="re">-?(0|[1-9][0-9]*)</span>.`,
+  sol:`<span class="re">(−+λ)(0+PZ*)</span> mit <span class="re">P = (1+…+9)</span> und <span class="re">Z = (0+…+9)</span>.`,
   ref:`(−+λ)(0+${P}${Z}*)`, alpha:["−",...DIG] },
 { level:2, dir:W2R, topic:"Automat → Ausdruck",
   text:`Ein DEA über Σ = {a, b} hat den Startzustand q0 und den Endzustand q1. Fehlende Übergänge führen in einen Fehlerzustand. Gib einen regulären Ausdruck für die akzeptierte Sprache an.
@@ -346,12 +354,12 @@ const TASKS = [
   text:`Entscheide mit Begründung, ob <span class="re">(ab)*a</span> und <span class="re">a(ba)*</span> dieselbe Sprache beschreiben.`,
   sol:`Ja. Beide beschreiben a, aba, ababa, …, also {(ab)ⁿa | n ≥ 0} = {a(ba)ⁿ | n ≥ 0}. Für jedes n entsteht dasselbe Wort, nur die Klammerung ist verschoben.`,
   ref:"(ab)*a", alpha:AB },
-{ level:2, dir:TH, topic:"Praxis-Schreibweise übersetzen",
-  text:`Übersetze die Praxis-Ausdrücke in die Schreibweise nach inf-schule und gib jeweils zwei Wörter an:<ol type="a"><li><span class="re">[a-c]x?</span></li><li><span class="re">(ab)+</span></li><li><span class="re">[01]*1</span></li><li><span class="re">a{3}b|c</span></li></ol>`,
-  sol:`a) <span class="re">(a+b+c)(x+λ)</span>, z.&nbsp;B. a, cx · b) <span class="re">ab(ab)*</span>, z.&nbsp;B. ab, abab · c) <span class="re">(0+1)*1</span>, z.&nbsp;B. 1, 011 · d) <span class="re">aaab+c</span>: genau die Wörter aaab und c.` },
+{ level:2, dir:R2W, topic:"Wörter zu Ausdrücken finden",
+  text:`Gib zu jedem Ausdruck zwei verschiedene Wörter an. Bei d) gibt es genau zwei.<ol type="a"><li><span class="re">(a+b+c)(x+λ)</span></li><li><span class="re">ab(ab)*</span></li><li><span class="re">(0+1)*1</span></li><li><span class="re">aaab+c</span></li></ol>`,
+  sol:`a) z.&nbsp;B. a, cx (ein Zeichen aus a, b, c, danach optional x) · b) z.&nbsp;B. ab, abab · c) z.&nbsp;B. 1, 011 (jedes Binärwort, das auf 1 endet) · d) genau aaab und c, denn die Konkatenation bindet stärker als +.` },
 { level:2, dir:W2R, topic:"Anwendung: E-Mail-Adressen",
   text:`Vereinfachte E-Mail-Adressen bestehen aus einem nichtleeren Namen aus den Buchstaben x und y, dem Zeichen <span class="re">@</span>, einer nichtleeren Domain aus x und y und der Endung <span class="re">.de</span>, z.&nbsp;B. <span class="re">xyx@yy.de</span>. Gib einen regulären Ausdruck an (<span class="re">@</span> und <span class="re">.</span> sind normale Zeichen).`,
-  sol:`<span class="re">(x+y)(x+y)*@(x+y)(x+y)*.de</span><br>Praxis-Schreibweise: <span class="re">[xy]+@[xy]+\\.de</span> (der Punkt muss dort mit \\ maskiert werden, weil . sonst „beliebiges Zeichen“ bedeutet).`,
+  sol:`<span class="re">(x+y)(x+y)*@(x+y)(x+y)*.de</span>. Der Teil <span class="re">(x+y)(x+y)*</span> sorgt dafür, dass Name und Domain nicht leer sind.`,
   ref:"(x+y)(x+y)*@(x+y)(x+y)*.de", alpha:["x","y","@",".","d","e"] },
 
 /* ───────────── ★★★ Transfer ───────────── */
@@ -391,8 +399,8 @@ const TASKS = [
   text:`Korrekt geklammerte Ausdrücke wie <span class="re">(()())</span> werden von der Grammatik S → (S)S | λ erzeugt. Beurteile, ob es auch einen regulären Ausdruck für diese Sprache gibt, und vergleiche die Ausdrucksstärke von regulären Ausdrücken und Grammatiken.`,
   sol:`Es gibt keinen. Die Sprache enthält alle Wörter (ⁿ)ⁿ. Mit dem Schubfach-Argument der aⁿbⁿ-Aufgabe müsste ein endlicher Automat beliebig viele offene Klammern mitzählen. Reguläre Ausdrücke, reguläre Grammatiken und endliche Automaten beschreiben genau die regulären Sprachen. Kontextfreie Grammatiken sind mächtiger, weil Produktionen wie S → (S)S Schachtelung erlauben.` },
 { level:3, dir:W2R, topic:"Anwendung: Dezimalzahlen",
-  text:`Gib einen regulären Ausdruck für Dezimalzahlen wie <span class="re">12</span>, <span class="re">0.5</span>, <span class="re">3.14</span> an: keine führenden Nullen im ganzzahligen Teil, optional ein Punkt mit mindestens einer Nachkommastelle. Nicht erlaubt sind z.&nbsp;B. <span class="re">012</span>, <span class="re">3.</span> und <span class="re">.5</span>. Gib zusätzlich die Praxis-Schreibweise an.`,
-  sol:`inf-schule: <span class="re">(0+PZ*)(.ZZ*+λ)</span><br>Praxis: <span class="re">(0|[1-9][0-9]*)(\\.[0-9]+)?</span>`,
+  text:`Gib einen regulären Ausdruck für Dezimalzahlen wie <span class="re">12</span>, <span class="re">0.5</span>, <span class="re">3.14</span> an: keine führenden Nullen im ganzzahligen Teil, optional ein Punkt mit mindestens einer Nachkommastelle. Nicht erlaubt sind z.&nbsp;B. <span class="re">012</span>, <span class="re">3.</span> und <span class="re">.5</span>.`,
+  sol:`<span class="re">(0+PZ*)(.ZZ*+λ)</span>: ganzzahliger Teil wie bei den ganzen Zahlen, danach entweder ein Punkt mit mindestens einer Ziffer oder nichts.`,
   ref:`(0+${P}${Z}*)(.${Z}${Z}*+λ)`, alpha:[".",...DIG] },
 { level:3, dir:R2W, topic:"Ausdruck → Automat",
   text:`Konstruiere einen DEA über Σ = {a, b} für <span class="re">L((a+b)*abb)</span>. Gib die Übergangstabelle an und erkläre, was die Zustände „sich merken“.`,
@@ -447,8 +455,46 @@ function compare(userSrc, task) {
 }
 const show = w => w === "" ? "λ" : w;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const clean = w => String(w).replace(/\s+/g, "").replace(/[λε]/g, "");
 
-/* ───── Wortlisten: vorgegebene Wörter entscheiden (given) oder geforderte Wörter eintragen (produce) ───── */
+/* ───── Gestufte Tipps (★★ und ★★★) ───── */
+const TIPS = {
+  18:["Überlege, wo das b stehen darf und was davor und dahinter erlaubt ist.","Vor und hinter dem b stehen nur a, jeweils beliebig viele (auch keins).","Baue: (beliebig viele a) b (beliebig viele a)."],
+  19:["Eine Hochzahl mit der Bedingung n ≥ 0 wird zu einem Stern.","n ≥ 1 heißt „mindestens einmal“: schreibe das Zeichen einmal fest und hänge den Stern an.","a²ⁿ: Fasse zwei a zu einem Block zusammen und wiederhole den Block.","∪ wird zu +. |w| = 3 heißt: drei beliebige Zeichen hintereinander."],
+  20:["Schreibe die zwei b fest hin.","Überlege, was davor, dazwischen und danach stehen darf.","An jeder dieser Stellen darf ein beliebiges Wort aus (a+b)* stehen."],
+  21:["Ein Wort gerader Länge lässt sich in Zweierblöcke zerlegen.","Ein Zweierblock ist (a+b)(a+b). Wie oft darf er vorkommen?"],
+  22:["Ungerade = 1 + gerade. Schreibe ein a fest hin.","Danach folgen beliebig viele Paare von a.","Zwischen allen a dürfen beliebig viele b stehen: setze b* in jede Lücke."],
+  23:["Was muss direkt nach einem b kommen, damit kein bb entsteht?","Nach jedem b folgt ein a, außer das b steht ganz am Ende.","Baue das Wort aus den Bausteinen a und ba und erlaube am Ende ein einzelnes b."],
+  24:["Fasse jedes a mit dem b dahinter zu einem Baustein zusammen.","Die Bausteine sind b und ab. Wie kombinierst du beliebig viele davon?"],
+  25:["Unterscheide zwei Fälle: Das Wort beginnt mit a oder mit b.","Im Fall a: a, dann beliebig viele Zeichen, dann wieder a.","Vergiss die Wörter der Länge 1 nicht."],
+  26:["Jeder Stern wird zu einer Hochzahl mit einer eigenen Variablen ≥ 0.","(aa)* bedeutet eine gerade Anzahl a, also a²ⁿ.","Ein Zeichen mit Stern dahinter (z. B. 11*) bedeutet „mindestens eins“: Bedingung ≥ 1."],
+  27:["Zerlege die Raumnummer in Teile: Gebäude, Etage, zwei Ziffern.","Jeder Teil ist eine Auswahl aus festen Zeichen, z. B. (A+B+C).","Für eine Ziffer 0 bis 9 steht Z = (0+1+…+9)."],
+  28:["Das Minuszeichen ist optional: (− + λ).","Die Zahl 0 ist ein Sonderfall. Alle anderen Zahlen beginnen mit einer Ziffer 1 bis 9.","Nach der ersten Ziffer dürfen beliebig viele Ziffern 0 bis 9 folgen."],
+  29:["Verfolge die Wege von q0 zum Endzustand q1.","In q1 gibt es zwei Schleifen: direkt mit a, oder mit b nach q0 und mit a zurück.","Erst nach q1 gelangen, dann beliebig oft eine der beiden Schleifen."],
+  30:["Lies (ab)* als Kreis: von q0 mit a weg, mit b zurück.","Das c darf nur gelesen werden, wenn ab vollständig ist, also in q0.","Nach dem c ist Schluss: Der Endzustand hat keine Übergänge."],
+  31:["Ein Nichtterminal steht für „was noch fehlt“.","Nach dem a fehlt noch (b+c)*d. Dafür brauchst du ein Nichtterminal A.","A erzeugt b oder c und bleibt bei A, oder es endet mit d."],
+  32:["Was erzeugt S, bevor nach A gewechselt wird?","S liefert beliebig viele 0 und dann eine 1. A liefert beliebig viele 1 und dann eine 0."],
+  33:["Prüfe jeweils, ob die eine Sprache in der anderen enthalten ist.","λ ist schon in a* enthalten, ebenso jede Wiederholung von a*.","Was ergibt eine Verkettung mit der leeren Menge Ø?"],
+  34:["Zeige zwei Inklusionen: ⊆ und ⊇.","Für ⊆: Welche Zeichen können in Wörtern aus (a*b*)* überhaupt vorkommen?","Für ⊇: Wie erzeugt man ein einzelnes a oder ein einzelnes b aus a*b*?"],
+  35:["Schreibe für n = 0, 1, 2 die Wörter beider Ausdrücke auf.","Vergleiche die Klammerung: (ab)(ab)a und a(ba)(ba)."],
+  36:["Löse jede Klammer auf: Bei + wählst du genau eine Möglichkeit.","λ bedeutet: An dieser Stelle steht nichts.","Bei d) bindet die Konkatenation stärker als +."],
+  37:["Zerlege die Adresse: Name, @, Domain, .de.","Nichtleer heißt: mindestens ein Zeichen, also (x+y)(x+y)*."],
+  38:["Lies das Wort in Zweierblöcken: aa, bb, ab oder ba.","aa und bb ändern nichts an den Paritäten.","Ein gemischter Block (ab oder ba) macht beide Anzahlen ungerade, ein zweiter gemischter Block gleicht das wieder aus. Dazwischen dürfen beliebig viele aa und bb stehen."],
+  39:["Hängt man an eine Binärzahl mit Wert x ein Bit b an, hat sie den Wert 2x + b.","Baue einen DEA mit den Zuständen Rest 0, Rest 1, Rest 2.","Bestimme alle Wege, die in Rest 0 starten und wieder in Rest 0 enden."],
+  40:["Was darf nach dem ersten a noch kommen?","Erst kommen nur b, danach nur a."],
+  41:["Unterscheide nach der Länge: 0, 1 und mindestens 2.","Bei Länge ≥ 2 kommt es nur auf die letzten zwei Zeichen an. Welche drei Endungen sind erlaubt?"],
+  42:["Darf nach abb noch etwas stehen?","Suche ein Wort, das abb enthält, aber nicht darauf endet."],
+  43:["Welche Wörter ohne aa enden auf a?","Kann (ab+b)* überhaupt ein Wort erzeugen, das auf a endet?"],
+  44:["Finde ein Wort aus a*b*, bei dem die Anzahlen von a und b verschieden sind.","Ein DEA hat nur endlich viele Zustände. Was passiert, wenn er mehr a liest, als er Zustände hat?","Schubfachprinzip: Zwei verschiedene Anzahlen von a führen in denselben Zustand.","Eine Grammatik kann links und rechts gleichzeitig erzeugen, z. B. mit S → aSb."],
+  45:["Frage dich jeweils: Muss sich ein Automat eine unbegrenzte Anzahl merken?","Nur die Parität (gerade/ungerade) oder eine feste Obergrenze zu merken geht mit endlich vielen Zuständen.","Wenn zwei Anzahlen gleich sein oder voneinander abhängen müssen, ist die Sprache nicht regulär."],
+  46:["Welche Wörter der Form (ⁿ)ⁿ gehören zur Sprache?","Vergleiche mit der Sprache {aⁿbⁿ | n ≥ 0}."],
+  47:["Teile die Zahl in den ganzzahligen Teil und einen optionalen Nachkommateil.","Der ganzzahlige Teil wird wie bei den ganzen Zahlen gebildet: 0 oder P Z*.","Nachkommateil: ein Punkt und mindestens eine Ziffer, oder λ."],
+  48:["Merke dir, wie viel von abb am Wortende schon passt.","Du brauchst vier Zustände: nichts, a, ab, abb.","Ein a führt immer in den Zustand „a“, weil es ein neues abb beginnen kann."],
+  49:["Fasse jeweils drei a zu einem Block zusammen.","Zwischen und um die a dürfen beliebig viele b stehen."],
+  50:["Das erste Zeichen ist fest: a.","Wie viele Zeichen müssen danach mindestens noch folgen, damit die Länge gerade ist?","Zum ∩: Denke an zwei Automaten, die gleichzeitig dasselbe Wort lesen."],
+};
+
+/* ───── Wortlisten ───── */
 const WORDS = {
   1:  [{ expr:"(a+b)c", mode:"given", items:["ac","bc","abc","c"] }],
   2:  [{ expr:"ab*", mode:"given", items:["a","ab","abbb","b","aba"] }],
@@ -471,118 +517,235 @@ const WORDS = {
        { label:"c) {aⁿbaⁿ | n ≥ 0}", fn:w => /^(a*)b\1$/.test(w), alpha:["a","b"], mode:"produce", count:3, shortest:true },
        { label:"d) {0ⁿ1ᵐ | n ≥ 1, m ≥ 2}", expr:"00*111*", mode:"produce", count:3, shortest:true }],
   17: [{ expr:"(x+y)z*", mode:"given", items:["xzzz","yy","z","y"] }],
-  36: [{ label:"a) [a-c]x?", expr:"(a+b+c)(x+λ)", mode:"produce", count:2 },
-       { label:"b) (ab)+", expr:"ab(ab)*", mode:"produce", count:2 },
-       { label:"c) [01]*1", expr:"(0+1)*1", mode:"produce", count:2 },
-       { label:"d) a{3}b|c", expr:"aaab+c", mode:"produce", count:2, all:true }],
+  36: [{ label:"a) (a+b+c)(x+λ)", expr:"(a+b+c)(x+λ)", mode:"produce", count:2 },
+       { label:"b) ab(ab)*", expr:"ab(ab)*", mode:"produce", count:2 },
+       { label:"c) (0+1)*1", expr:"(0+1)*1", mode:"produce", count:2 },
+       { label:"d) aaab+c", expr:"aaab+c", mode:"produce", count:2, all:true }],
 };
+/* ───── Teilaufgaben mit eigenem Ausdruck ───── */
+const EXPR_PARTS = {
+  19: [{ label:"a) {aⁿbᵐ | n ≥ 1, m ≥ 0}", ref:"aa*b*", alpha:AB },
+       { label:"b) {a²ⁿ | n ≥ 0}", ref:"(aa)*", alpha:AB },
+       { label:"c) {(ab)ⁿc | n ≥ 0}", ref:"(ab)*c", alpha:["a","b","c"] },
+       { label:"d) {aⁿ | n ≥ 0} ∪ {bⁿ | n ≥ 0}", ref:"a*+b*", alpha:AB },
+       { label:"e) {w ∈ {a,b}* | |w| = 3}", ref:"(a+b)(a+b)(a+b)", alpha:AB }],
+  33: [{ label:"a) (a+b)*+a*", ref:"(a+b)*+a*", alpha:AB, shorter:true },
+       { label:"b) (a*)*", ref:"(a*)*", alpha:AB, shorter:true },
+       { label:"c) (a+λ)*", ref:"(a+λ)*", alpha:AB, shorter:true },
+       { label:"d) aa*+λ", ref:"aa*+λ", alpha:AB, shorter:true },
+       { label:"e) aØ+b", ref:"aØ+b", alpha:AB, shorter:true }],
+};
+/* ───── Gruppen gleicher Sprachen ───── */
+const GROUPS = { 16: { items:["a*a","aa*","a*","(a+λ)a*"], alpha:["a","b"], names:["A","B","C","D"] } };
 
-function partTest(p) {
-  if (p.fn) return p.fn;
-  const re = toRegExp(p.expr);
-  return w => re.test(w);
-}
-function partAlpha(p) {
-  if (p.alpha) return p.alpha;
-  return [...new Set([...p.expr].filter(c => !"()+*λεØ∅|".includes(c)))];
-}
-function maxShortLen(p) {           /* Länge des count-kürzesten Wortes */
-  const test = partTest(p), alpha = partAlpha(p);
-  let found = 0;
-  for (const w of words(alpha, 10)) { if (test(w) && ++found === p.count) return w.length; }
-  return Infinity;
-}
-function langName(p) { return p.label && !/^[a-e]\)|Beispiel/.test(p.label) ? p.label : (p.expr ? `L(${p.expr})` : "die Sprache"); }
+/* ───── Zustand (wird gespeichert und geladen) ───── */
+let STATE = {};
+const st = n => (STATE[n] = STATE[n] || {});
+const LS_KEY = "regex-q2-stand";
+function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(STATE)); } catch (e) {} }
 
-function buildWordList(t, n, box) {
-  const parts = WORDS[n];
-  let html = "";
-  parts.forEach((p, k) => {
-    const head = p.label ? `<div class="wl-head">${esc(p.label)}</div>` : "";
-    const hint = p.mode === "given" ? "Entscheide für jedes Wort:" :
-      p.shortest ? `Trage die ${p.count} kürzesten Wörter ein:` :
-      p.all ? `Trage alle ${p.count} gesuchten Wörter ein:` : `Trage ${p.count} Wörter ein:`;
-    html += `<div class="wl-part" data-k="${k}">${head}<div class="wl-hint">${hint}</div><table class="wl"><tbody></tbody></table>
-      ${p.mode === "produce" ? `<button type="button" class="wl-add">+ Zeile</button>` : ""}</div>`;
+/* ───── Prüffunktionen ───── */
+function partTest(p) { if (p.fn) return p.fn; const re = toRegExp(p.expr); return w => re.test(w); }
+function partAlpha(p) { return p.alpha || [...new Set([...p.expr].filter(c => !"()+*λεØ∅|".includes(c)))]; }
+const shortCache = new Map();
+function maxShortLen(p) {
+  if (shortCache.has(p)) return shortCache.get(p);
+  const test = partTest(p); let found = 0, res = Infinity;
+  for (const w of words(partAlpha(p), 10)) if (test(w) && ++found === p.count) { res = w.length; break; }
+  shortCache.set(p, res); return res;
+}
+function langName(p) { return p.expr ? `L(${p.expr})` : "die Sprache"; }
+function givenResult(p, w, ans) {
+  const truth = partTest(p)(w);
+  return truth === ans ? { ok:true, msg:"richtig" } : { ok:false, msg: truth ? "falsch, das Wort gehört dazu" : "falsch, das Wort gehört nicht dazu" };
+}
+function produceResult(p, rows, j) {
+  const w = clean(rows[j].w);
+  if (!partTest(p)(w)) return { ok:false, msg:`„${show(w)}“ gehört nicht zu ${langName(p)}` };
+  if (rows.some((r, i) => i < j && r.checked && clean(r.w) === w)) return { ok:false, msg:`„${show(w)}“ steht schon in einer anderen Zeile` };
+  if (p.len && w.length !== p.len) return { ok:false, msg:`gehört dazu, hat aber nicht die Länge ${p.len}` };
+  if (p.shortest && w.length > maxShortLen(p)) return { ok:false, msg:`gehört dazu, ist aber nicht unter den ${p.count} kürzesten` };
+  return { ok:true, msg:"gehört dazu" + (p.shortest ? " und ist eines der kürzesten" : "") };
+}
+function exprResult(target, src) {
+  if (!clean(src) && !/[λε]/.test(src)) return { ok:false, msg:"kein Ausdruck eingegeben" };
+  try {
+    const c = compare(src, target);
+    if (!c.ok) return { ok:false, msg: c.user ? `beschreibt „${show(c.word)}“, das nicht zur Sprache gehört` : `„${show(c.word)}“ gehört zur Sprache, wird aber nicht beschrieben` };
+    if (target.shorter && src.replace(/\s+/g, "").length >= target.ref.length) return { ok:false, msg:"gleiche Sprache, aber noch nicht kürzer" };
+    return { ok:true, msg: target.shorter ? "gleiche Sprache und kürzer" : `richtig (geprüft mit allen Wörtern bis Länge ${c.max})` };
+  } catch (e) { return { ok:false, msg:"nicht korrekt aufgebaut (Klammern oder Operatoren prüfen)" }; }
+}
+function sameLang(x, y, alpha) { try { return compare(x, { ref:y, alpha }).ok; } catch (e) { return false; } }
+function groupResult(cfg, g) {
+  if (g.some(x => x == null)) return { ok:false, msg:"Ordne zuerst jeden Ausdruck einer Gruppe zu." };
+  for (let i = 0; i < cfg.items.length; i++) for (let j = i + 1; j < cfg.items.length; j++) {
+    const eq = sameLang(cfg.items[i], cfg.items[j], cfg.alpha);
+    if (eq && g[i] !== g[j]) return { ok:false, msg:`${cfg.items[i]} und ${cfg.items[j]} beschreiben dieselbe Sprache, stehen aber in verschiedenen Gruppen.` };
+    if (!eq && g[i] === g[j]) return { ok:false, msg:`${cfg.items[i]} und ${cfg.items[j]} beschreiben verschiedene Sprachen, stehen aber in derselben Gruppe.` };
+  }
+  return { ok:true, msg:"Alle Gruppen stimmen." };
+}
+
+/* ───── Was wurde in einer Aufgabe selbst bearbeitet? (für PDF) ───── */
+function ownWork(n) {
+  const s = STATE[n] || {}, t = TASKS[n - 1], out = [];
+  if (WORDS[n] && s.words) WORDS[n].forEach((p, k) => {
+    const d = s.words[k]; if (!d) return;
+    if (p.mode === "given") p.items.forEach((w, j) => { if (d[j] != null) { const r = givenResult(p, w, d[j]);
+      out.push({ part:p.label, a:show(w), b: d[j] ? "gehört dazu" : "gehört nicht dazu", ...r }); } });
+    else d.forEach((row, j) => { if (row.checked) out.push({ part:p.label, a:show(clean(row.w)), b:"", ...produceResult(p, d, j) }); });
   });
-  box.innerHTML = `<label>Lösungsliste (leeres Feld = λ). Jede Prüfung bleibt in ihrer Zeile stehen.</label>${html}<div class="wl-sum"></div>`;
+  if (EXPR_PARTS[n] && s.parts) EXPR_PARTS[n].forEach((p, k) => { const d = s.parts[k];
+    if (d && d.checked) out.push({ part:p.label, a:d.v, b:"", ...exprResult(p, d.v) }); });
+  if (GROUPS[n] && s.groups && s.groupsChecked) { const cfg = GROUPS[n];
+    cfg.names.forEach((nm, gi) => { const m = cfg.items.filter((x, i) => s.groups[i] === gi); if (m.length) out.push({ part:"", a:`Gruppe ${nm}`, b:m.join(", "), ok:null, msg:"" }); });
+    out.push({ part:"", a:"Ergebnis", b:"", ...groupResult(cfg, s.groups) }); }
+  if (t.ref && s.hist) s.hist.forEach(src => out.push({ part:"", a:src, b:"", ...exprResult(t, src) }));
+  return out;
+}
 
-  const update = () => {
-    const done = box.querySelectorAll("tr[data-state]").length;
-    const ok = box.querySelectorAll('tr[data-state="ok"]').length;
-    const total = box.querySelectorAll("tbody tr").length;
-    box.querySelector(".wl-sum").textContent = done ? `Geprüft: ${done} von ${total} Zeilen · richtig: ${ok}` : "";
-  };
+/* ───── Bausteine der Oberfläche ───── */
+const symbolBar = () => `<div class="symbols">${["(", ")", "+", "*", "λ", "Ø"].map(s => `<button type="button" data-sym="${s}">${s}</button>`).join("")}</div>`;
+function wireSymbols(box) {
+  let last = box.querySelector("input");
+  box.querySelectorAll("input").forEach(i => i.addEventListener("focus", () => last = i));
+  box.querySelectorAll("[data-sym]").forEach(b => b.addEventListener("click", () => {
+    const input = last; if (!input) return;
+    const s = input.selectionStart ?? input.value.length, e2 = input.selectionEnd ?? s;
+    input.value = input.value.slice(0, s) + b.dataset.sym + input.value.slice(e2);
+    input.focus(); input.setSelectionRange(s + b.dataset.sym.length, s + b.dataset.sym.length);
+    input.dispatchEvent(new Event("input"));
+  }));
+}
+const resCell = r => r ? `<td class="wl-res ${r.ok ? "ok" : "bad"}">${r.ok ? "✓" : "✗"} ${esc(r.msg)}</td>` : `<td class="wl-res"></td>`;
+const inputAttrs = `type="text" autocapitalize="off" autocorrect="off" spellcheck="false"`;
 
+function renderWords(n, box) {
+  const parts = WORDS[n], s = st(n); s.words = s.words || [];
+  let html = `<label>Lösungsliste (leeres Feld = λ). Jede Prüfung bleibt in ihrer Zeile stehen.</label>`;
   parts.forEach((p, k) => {
-    const partEl = box.querySelector(`.wl-part[data-k="${k}"]`), tb = partEl.querySelector("tbody");
-    const test = partTest(p);
-    let limit = null;
-    const setRow = (tr, ok, msg) => {
-      tr.dataset.state = ok ? "ok" : "bad";
-      const r = tr.querySelector(".wl-res"); r.className = "wl-res " + (ok ? "ok" : "bad"); r.textContent = (ok ? "✓ " : "✗ ") + msg;
-      update();
-    };
-    if (p.mode === "given") {
-      p.items.forEach((w, j) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td class="wl-nr">${j + 1}.</td><td class="wl-word"><span class="re">${esc(show(w))}</span></td>
-          <td class="wl-btns"><button type="button" data-ans="1">gehört dazu</button><button type="button" data-ans="0">gehört nicht dazu</button></td><td class="wl-res"></td>`;
-        tr.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => {
-          tr.querySelectorAll("[data-ans]").forEach(x => x.classList.toggle("active", x === b));
-          const truth = test(w), said = b.dataset.ans === "1";
-          setRow(tr, truth === said, truth ? `richtig wäre: gehört dazu` : `richtig wäre: gehört nicht dazu`);
-          if (truth === said) tr.querySelector(".wl-res").textContent = "✓ richtig";
-        }));
-        tb.appendChild(tr);
-      });
-    } else {
-      const addRow = () => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td class="wl-nr">${tb.children.length + 1}.</td><td class="wl-word"><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Wort"></td>
-          <td class="wl-btns"><button type="button" class="wl-run">Prüfen</button></td><td class="wl-res"></td>`;
+    if (p.mode === "given") s.words[k] = s.words[k] || p.items.map(() => null);
+    else s.words[k] = s.words[k] || Array.from({ length:p.count }, () => ({ w:"", checked:false }));
+    const d = s.words[k];
+    const hint = p.mode === "given" ? "Entscheide für jedes Wort:" : p.shortest ? `Trage die ${p.count} kürzesten Wörter ein:` : p.all ? `Trage alle ${p.count} gesuchten Wörter ein:` : `Trage ${p.count} Wörter ein:`;
+    let rows = "";
+    if (p.mode === "given") p.items.forEach((w, j) => {
+      const a = d[j], r = a == null ? null : givenResult(p, w, a);
+      rows += `<tr data-j="${j}"><td class="wl-nr">${j + 1}.</td><td class="wl-word"><span class="re">${esc(show(w))}</span></td>
+        <td class="wl-btns"><button type="button" data-ans="1" class="${a === true ? "active" : ""}">gehört dazu</button><button type="button" data-ans="0" class="${a === false ? "active" : ""}">gehört nicht dazu</button></td>${resCell(r)}</tr>`;
+    });
+    else d.forEach((row, j) => {
+      const r = row.checked ? produceResult(p, d, j) : null;
+      rows += `<tr data-j="${j}"><td class="wl-nr">${j + 1}.</td><td class="wl-word"><input ${inputAttrs} aria-label="Wort ${j + 1}" value="${esc(row.w)}"></td>
+        <td class="wl-btns"><button type="button" class="wl-run">Prüfen</button></td>${resCell(r)}</tr>`;
+    });
+    html += `<div class="wl-part" data-k="${k}">${p.label ? `<div class="wl-head">${esc(p.label)}</div>` : ""}<div class="wl-hint">${hint}</div>
+      <table class="wl"><tbody>${rows}</tbody></table>${p.mode === "produce" ? `<button type="button" class="wl-add">+ Zeile</button>` : ""}</div>`;
+  });
+  const done = ownWork(n).length;
+  box.innerHTML = html + `<div class="wl-sum">${done ? `Geprüft: ${done} · richtig: ${ownWork(n).filter(x => x.ok).length}` : ""}</div>`;
+  parts.forEach((p, k) => {
+    const partEl = box.querySelector(`.wl-part[data-k="${k}"]`), d = s.words[k];
+    partEl.querySelectorAll("tr").forEach(tr => {
+      const j = +tr.dataset.j;
+      if (p.mode === "given") tr.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => { d[j] = b.dataset.ans === "1"; persist(); renderWords(n, box); }));
+      else {
         const inp = tr.querySelector("input");
-        const run = () => {
-          const w = inp.value.replace(/\s+/g, "").replace(/[λε]/g, "");
-          inp.value = show(w);
-          if (!test(w)) return setRow(tr, false, `„${show(w)}“ gehört nicht zu ${langName(p)}`);
-          const others = [...tb.querySelectorAll("input")].filter(x => x !== inp).map(x => x.value.replace(/[λε]/g, ""));
-          if (others.includes(w) && [...tb.querySelectorAll("tr")].some(r => r !== tr && r.dataset.state && r.querySelector("input").value.replace(/[λε]/g, "") === w))
-            return setRow(tr, false, `„${show(w)}“ steht schon in einer anderen Zeile`);
-          if (p.len && w.length !== p.len) return setRow(tr, false, `gehört dazu, hat aber nicht die Länge ${p.len}`);
-          if (p.shortest) { if (limit === null) limit = maxShortLen(p);
-            if (w.length > limit) return setRow(tr, false, `gehört dazu, ist aber nicht unter den ${p.count} kürzesten`); }
-          setRow(tr, true, "gehört dazu" + (p.shortest ? " und ist eines der kürzesten" : ""));
-        };
+        inp.addEventListener("input", () => { d[j].w = inp.value; d[j].checked = false; persist(); });
+        const run = () => { d[j].w = show(clean(inp.value)); d[j].checked = true; persist(); renderWords(n, box);
+          const nx = box.querySelector(`.wl-part[data-k="${k}"] tr[data-j="${j + 1}"] input`); if (nx) nx.focus(); };
         tr.querySelector(".wl-run").addEventListener("click", run);
-        inp.addEventListener("keydown", e => { if (e.key === "Enter") { run(); const nx = tr.nextElementSibling; if (nx) nx.querySelector("input").focus(); } });
-        tb.appendChild(tr);
-        return inp;
-      };
-      for (let j = 0; j < p.count; j++) addRow();
-      partEl.querySelector(".wl-add").addEventListener("click", () => { addRow().focus(); update(); });
-    }
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+      }
+    });
+    const add = partEl.querySelector(".wl-add");
+    if (add) add.addEventListener("click", () => { d.push({ w:"", checked:false }); persist(); renderWords(n, box);
+      const ins = box.querySelectorAll(`.wl-part[data-k="${k}"] input`); ins[ins.length - 1].focus(); });
   });
-  update();
+}
+
+function renderExprParts(n, box) {
+  const parts = EXPR_PARTS[n], s = st(n); s.parts = s.parts || parts.map(() => ({ v:"", checked:false }));
+  let rows = "";
+  parts.forEach((p, k) => { const d = s.parts[k], r = d.checked ? exprResult(p, d.v) : null;
+    rows += `<tr data-k="${k}"><td class="wl-nr">${esc(p.label)}</td><td class="wl-word"><input ${inputAttrs} aria-label="Ausdruck ${esc(p.label)}" value="${esc(d.v)}"></td>
+      <td class="wl-btns"><button type="button" class="wl-run">Prüfen</button></td>${resCell(r)}</tr>`; });
+  box.innerHTML = `<label>${n === 33 ? "Dein vereinfachter Ausdruck je Teilaufgabe (muss dieselbe Sprache beschreiben und kürzer sein):" : "Dein regulärer Ausdruck je Teilaufgabe (+ = oder, λ = leeres Wort):"}</label>
+    <table class="wl parts"><tbody>${rows}</tbody></table>${symbolBar()}`;
+  box.querySelectorAll("tr").forEach(tr => {
+    const k = +tr.dataset.k, inp = tr.querySelector("input"), d = s.parts[k];
+    inp.addEventListener("input", () => { d.v = inp.value; d.checked = false; persist(); });
+    const run = () => { d.v = inp.value.trim(); d.checked = true; persist(); renderExprParts(n, box);
+      const nx = box.querySelector(`tr[data-k="${k + 1}"] input`); if (nx) nx.focus(); };
+    tr.querySelector(".wl-run").addEventListener("click", run);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+  });
+  wireSymbols(box);
+}
+
+function renderGroups(n, box) {
+  const cfg = GROUPS[n], s = st(n); s.groups = s.groups || cfg.items.map(() => null);
+  let rows = "";
+  cfg.items.forEach((x, i) => { rows += `<tr data-i="${i}"><td class="wl-word"><span class="re">${esc(x)}</span></td><td class="wl-btns">${cfg.names.map((nm, gi) =>
+    `<button type="button" data-g="${gi}" class="${s.groups[i] === gi ? "active" : ""}">Gruppe ${nm}</button>`).join("")}</td></tr>`; });
+  const r = s.groupsChecked ? groupResult(cfg, s.groups) : null;
+  box.innerHTML = `<label>Ordne jeden Ausdruck einer Gruppe zu. Ausdrücke mit derselben Sprache gehören in dieselbe Gruppe.</label>
+    <table class="wl"><tbody>${rows}</tbody></table><button type="button" class="wl-run">Gruppen prüfen</button>
+    <div class="result ${r ? (r.ok ? "ok" : "bad") : ""}">${r ? (r.ok ? "✓ " : "✗ ") + esc(r.msg) : ""}</div>`;
+  box.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => {
+    s.groups[+b.closest("tr").dataset.i] = +b.dataset.g; s.groupsChecked = false; persist(); renderGroups(n, box); }));
+  box.querySelector(".wl-run").addEventListener("click", () => { s.groupsChecked = true; persist(); renderGroups(n, box); });
+}
+
+function renderExprTester(n, box) {
+  const t = TASKS[n - 1], s = st(n); s.hist = s.hist || [];
+  const hist = s.hist.map((src, j) => { const r = exprResult(t, src);
+    return `<tr><td class="wl-nr">${j + 1}.</td><td class="wl-word"><span class="re">${esc(src)}</span></td>${resCell(r)}</tr>`; }).join("");
+  const last = s.hist.length ? exprResult(t, s.hist[s.hist.length - 1]) : null;
+  box.innerHTML = `<label>Dein regulärer Ausdruck (+ = oder, λ = leeres Wort):</label>
+    <div class="tester-row"><input ${inputAttrs} value="${esc(s.draft || "")}"><button class="btn-run">Prüfen</button></div>
+    ${symbolBar()}<div class="result ${last ? (last.ok ? "ok" : "bad") : ""}">${last ? (last.ok ? "✓ " : "✗ ") + esc(last.msg) : ""}</div>
+    ${hist ? `<table class="wl hist"><tbody>${hist}</tbody></table>` : ""}`;
+  const input = box.querySelector("input");
+  input.addEventListener("input", () => { s.draft = input.value; persist(); });
+  const run = () => { if (!input.value.trim()) return; s.hist.push(input.value.trim()); s.draft = input.value; persist(); renderExprTester(n, box); box.querySelector("input").focus(); };
+  box.querySelector(".btn-run").addEventListener("click", run);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+  wireSymbols(box);
+}
+
+function renderTips(n, el) {
+  const tips = TIPS[n]; if (!tips) return;
+  const s = st(n), k = Math.min(s.tips || 0, tips.length);
+  const btn = el.querySelector(".btn-tip"), box = el.querySelector(".tips");
+  box.innerHTML = k ? `<ol>${tips.slice(0, k).map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "";
+  box.classList.toggle("show", k > 0);
+  btn.textContent = k === 0 ? `Tipp (${tips.length})` : k < tips.length ? `Nächster Tipp (${k + 1}/${tips.length})` : "Alle Tipps gezeigt";
+  btn.disabled = k >= tips.length;
 }
 
 /* ───── Aufbau der Seite ───── */
 const grid = document.getElementById("grid");
 const stars = ["", "★ Grundlagen", "★★ Anwenden", "★★★ Transfer"];
+const RENDER = {};
 TASKS.forEach((t, i) => {
   const n = i + 1;
   const el = document.createElement("article");
   el.className = "task l" + t.level;
   el.dataset.level = t.level;
-  const hasWords = !!WORDS[n], hasTester = hasWords || !!t.ref;
+  const kind = WORDS[n] ? "words" : EXPR_PARTS[n] ? "parts" : GROUPS[n] ? "groups" : t.ref ? "expr" : null;
+  const label = { words:"Wörter prüfen", parts:"Ausdrücke prüfen", groups:"Gruppen bilden", expr:"Ausdruck testen" }[kind];
   el.innerHTML = `
     <div class="task-head"><h3>Aufgabe ${n}</h3><span class="badge">${stars[t.level]}</span><span class="dir">${t.dir}</span><span class="topic">${t.topic}</span></div>
     <div class="task-body">${t.text}</div>
+    <div class="tips"></div>
     <div class="actions">
+      ${TIPS[n] ? `<button class="btn-tip"></button>` : ""}
+      ${kind ? `<button class="btn-test">${label}</button>` : ""}
       <button class="btn-sol">Lösung zeigen</button>
-      ${hasTester ? `<button class="btn-test">${t.ref ? "Ausdruck testen" : "Wörter prüfen"}</button>` : ""}
     </div>
-    ${hasTester ? `<div class="tester"></div>` : ""}
+    ${kind ? `<div class="tester"></div>` : ""}
     <div class="solution"><h4>Lösung</h4>${t.sol}</div>`;
   grid.appendChild(el);
 
@@ -591,44 +754,25 @@ TASKS.forEach((t, i) => {
     s.classList.toggle("show");
     e.target.textContent = s.classList.contains("show") ? "Lösung verbergen" : "Lösung zeigen";
   });
-  if (!hasTester) return;
+  if (TIPS[n]) {
+    el.querySelector(".btn-tip").addEventListener("click", () => { st(n).tips = (st(n).tips || 0) + 1; persist(); renderTips(n, el); });
+  }
+  if (!kind) { RENDER[n] = () => renderTips(n, el); RENDER[n](); return; }
   const tester = el.querySelector(".tester");
+  const fn = { words:renderWords, parts:renderExprParts, groups:renderGroups, expr:renderExprTester }[kind];
+  RENDER[n] = () => {
+    renderTips(n, el);
+    try { fn(n, tester); } catch (err) { console.error(err); }
+    if (ownWork(n).length) tester.classList.add("show");
+  };
   el.querySelector(".btn-test").addEventListener("click", () => {
     tester.classList.toggle("show");
     const f = tester.querySelector("input"); if (tester.classList.contains("show") && f) f.focus();
   });
-  if (hasWords) { try { buildWordList(t, n, tester); } catch (err) { console.error(err); } return; }
-
-  /* Ausdruck testen: jede Prüfung wird als Zeile in der Liste festgehalten */
-  tester.innerHTML = `<label>Dein regulärer Ausdruck (+ = oder, λ = leeres Wort):</label>
-    <div class="tester-row"><input type="text" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn-run">Prüfen</button></div>
-    <div class="symbols">${["(", ")", "+", "*", "λ"].map(s => `<button type="button" data-sym="${s}">${s}</button>`).join("")}</div>
-    <div class="result"></div>
-    <table class="wl hist"><tbody></tbody></table>`;
-  const input = tester.querySelector("input"), res = tester.querySelector(".result"), hist = tester.querySelector(".hist tbody");
-  tester.querySelectorAll("[data-sym]").forEach(b => b.addEventListener("click", () => {
-    const s = input.selectionStart ?? input.value.length, e2 = input.selectionEnd ?? s;
-    input.value = input.value.slice(0, s) + b.dataset.sym + input.value.slice(e2);
-    input.focus(); input.setSelectionRange(s + b.dataset.sym.length, s + b.dataset.sym.length);
-  }));
-  const log = (ok, msg) => {
-    res.className = "result " + (ok ? "ok" : "bad"); res.textContent = (ok ? "✓ " : "✗ ") + msg;
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td class="wl-nr">${hist.children.length + 1}.</td><td class="wl-word"><span class="re">${esc(input.value.trim())}</span></td><td class="wl-res ${ok ? "ok" : "bad"}">${ok ? "✓ " : "✗ "}${esc(msg)}</td>`;
-    hist.appendChild(tr);
-  };
-  const run = () => {
-    if (!input.value.trim()) { res.className = "result"; res.textContent = "Bitte zuerst einen Ausdruck eingeben."; return; }
-    try {
-      const c = compare(input.value, t);
-      if (c.ok) log(true, `stimmt mit der Musterlösung für alle Wörter bis Länge ${c.max} überein`);
-      else log(false, c.user ? `beschreibt „${show(c.word)}“, das nicht zur Sprache gehört`
-                             : `„${show(c.word)}“ gehört zur Sprache, wird aber nicht beschrieben`);
-    } catch (err) { log(false, "nicht korrekt aufgebaut (Klammern oder Operatoren prüfen)"); }
-  };
-  tester.querySelector(".btn-run").addEventListener("click", run);
-  input.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
 });
+function renderAll() { Object.values(RENDER).forEach(f => f()); }
+try { STATE = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch (e) { STATE = {}; }
+renderAll();
 
 /* Filter */
 const countEl = document.getElementById("count");
@@ -654,34 +798,74 @@ document.getElementById("toggleAll").addEventListener("click", e => {
   grid.querySelectorAll(".btn-sol").forEach(b => b.textContent = allShown ? "Lösung verbergen" : "Lösung zeigen");
   e.target.textContent = allShown ? "Alle Lösungen verbergen" : "Alle Lösungen zeigen";
 });
-/* Drucken: alle 50 Aufgaben (Filter wird ignoriert). „PDF mit Lösungen“ druckt zusätzlich Musterlösungen
-   und die eigene Lösungsliste (geprüfte Wörter und Ausdrücke) jeder Aufgabe, in der etwas geprüft wurde. */
-function markEntries() {
-  document.querySelectorAll(".tester").forEach(t => {
-    t.querySelectorAll(".wl-part").forEach(p => p.classList.toggle("has-entries", !!p.querySelector("tr[data-state]")));
-    t.querySelectorAll(".hist").forEach(h => h.classList.toggle("has-entries", h.querySelector("tr") !== null));
-    t.classList.toggle("has-entries", !!t.querySelector(".has-entries"));
+
+/* Hinweise */
+const note = document.getElementById("note");
+let noteTimer = null;
+function flash(msg, bad) { note.textContent = msg; note.className = "note show" + (bad ? " bad" : ""); clearTimeout(noteTimer); noteTimer = setTimeout(() => note.className = "note", 4000); }
+const stamp = () => { const d = new Date(), p = x => String(x).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`; };
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+/* JSON speichern und laden */
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const data = { app:"regulaere-ausdruecke-q2", version:1, gespeichert:new Date().toISOString(), aufgaben:STATE };
+  download(new Blob([JSON.stringify(data, null, 2)], { type:"application/json" }), `regulaere-ausdruecke_stand_${stamp()}.json`);
+  flash("Der Bearbeitungsstand wurde als JSON-Datei gespeichert.");
+});
+const loadInput = document.getElementById("loadInput");
+document.getElementById("loadBtn").addEventListener("click", () => loadInput.click());
+loadInput.addEventListener("change", () => {
+  const f = loadInput.files[0]; if (!f) return;
+  f.text().then(txt => {
+    const data = JSON.parse(txt);
+    if (!data || data.app !== "regulaere-ausdruecke-q2" || typeof data.aufgaben !== "object") throw new Error();
+    STATE = data.aufgaben; persist(); renderAll();
+    flash("Der Bearbeitungsstand wurde geladen.");
+  }).catch(() => flash("Diese Datei ist kein gespeicherter Stand dieser Seite.", true)).finally(() => loadInput.value = "");
+});
+
+/* PDF mit den selbst bearbeiteten Aufgaben */
+const PDF_LIB = "https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js";
+function loadPdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = PDF_LIB; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+}
+function buildPdfHtml(solved) {
+  const d = new Date();
+  let h = `<div class="pdf"><h1>Reguläre Ausdrücke – meine bearbeiteten Aufgaben</h1>
+    <p class="pdf-meta">Informatik Q2 · ${d.toLocaleDateString("de-DE")} · ${solved.length} von ${TASKS.length} Aufgaben bearbeitet</p>`;
+  solved.forEach(n => {
+    const t = TASKS[n - 1], work = ownWork(n), ok = work.filter(x => x.ok === true).length, all = work.filter(x => x.ok !== null).length;
+    let rows = "", lastPart;
+    work.forEach(x => {
+      if (x.part && x.part !== lastPart) { rows += `<tr><td colspan="3" class="pdf-part">${esc(x.part)}</td></tr>`; lastPart = x.part; }
+      rows += `<tr><td><span class="re">${esc(x.a)}</span>${x.b ? ` · ${esc(x.b)}` : ""}</td><td class="${x.ok === null ? "" : x.ok ? "ok" : "bad"}">${x.ok === null ? "" : x.ok ? "✓" : "✗"}</td><td>${esc(x.msg)}</td></tr>`;
+    });
+    h += `<section class="pdf-task"><h2>Aufgabe ${n} · ${stars[t.level]} · ${esc(t.topic)}</h2><div class="pdf-text">${t.text}</div>
+      <h3>Meine Lösung <span class="pdf-score">${ok} von ${all} richtig</span></h3><table class="pdf-tab">${rows}</table>
+      <h3>Musterlösung</h3><div class="pdf-sol">${t.sol}</div></section>`;
   });
+  return h + `</div>`;
 }
-function printAll(withSolutions) {
-  const det = document.querySelector("details.box"), wasOpen = det.open;
-  const hadSol = document.body.classList.contains("print-solutions");
-  det.open = true;
-  grid.querySelectorAll(".task.hidden").forEach(el => el.classList.add("print-tmp"));
-  grid.querySelectorAll(".print-tmp").forEach(el => el.classList.remove("hidden"));
-  markEntries();
-  document.body.classList.toggle("print-solutions", withSolutions);
-  const restore = () => {
-    det.open = wasOpen;
-    grid.querySelectorAll(".print-tmp").forEach(el => { el.classList.add("hidden"); el.classList.remove("print-tmp"); });
-    document.body.classList.toggle("print-solutions", hadSol);
-    window.removeEventListener("afterprint", restore);
-  };
-  window.addEventListener("afterprint", restore);
-  window.print();
-}
-document.getElementById("printBtn").addEventListener("click", () => printAll(false));
-document.getElementById("printSolBtn").addEventListener("click", () => printAll(true));
+document.getElementById("pdfBtn").addEventListener("click", async e => {
+  const solved = TASKS.map((t, i) => i + 1).filter(n => ownWork(n).length);
+  if (!solved.length) { flash("Du hast noch keine Aufgabe selbst bearbeitet. Prüfe zuerst Wörter oder Ausdrücke.", true); return; }
+  const btn = e.currentTarget, label = btn.textContent;
+  btn.disabled = true; btn.textContent = "PDF wird erstellt …";
+  const holder = document.createElement("div");
+  holder.className = "pdf-holder"; holder.innerHTML = buildPdfHtml(solved);
+  document.body.appendChild(holder);
+  try {
+    await loadPdfLib();
+    await html2pdf().set({
+      margin:[12, 12, 14, 12], filename:`regulaere-ausdruecke_meine-loesungen_${stamp()}.pdf`,
+      image:{ type:"jpeg", quality:0.95 }, html2canvas:{ scale:2, useCORS:true, backgroundColor:"#ffffff" },
+      jsPDF:{ unit:"mm", format:"a4", orientation:"portrait" }, pagebreak:{ mode:["css", "legacy"], avoid:[".pdf-task", "tr", ".pdf-sol"] }
+    }).from(holder.firstElementChild).save();
+    flash(`Das PDF mit ${solved.length} bearbeiteten Aufgaben wurde heruntergeladen.`);
+  } catch (err) { console.error(err); flash("Das PDF konnte nicht erstellt werden. Bitte die Internetverbindung prüfen.", true); }
+  finally { holder.remove(); btn.disabled = false; btn.textContent = label; }
+});
 </script>
 </body>
 </html>
