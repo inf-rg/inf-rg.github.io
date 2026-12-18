@@ -84,6 +84,18 @@ a.card:hover .status svg{transform:translateX(3px)}
 .card.soon .badge{background:var(--accent-soft);color:var(--accent)}
 .card.soon .status{color:var(--muted);font-weight:500}
 
+/* Tabs Informatik / ITG */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);font:600 14px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  cursor:pointer;text-decoration:none;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.tab:hover{color:var(--brand);border-color:var(--brand)}
+.tab[aria-selected="true"]{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.tab:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.tab.itg[aria-selected="true"]{background:var(--itg-soft);color:var(--itg)}
+.tab.itg:hover{color:var(--itg);border-color:var(--itg)}
+[role="tabpanel"][hidden]{display:none}
+
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.5;padding:16px 0 24px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px}
 .implink{color:var(--brand);font-weight:600}
@@ -103,13 +115,17 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-h
 
 <main class="container">
   <section class="hero">
-    <span class="eyebrow">Informatik</span>
+    <div class="tabs" role="tablist" aria-label="Fachbereich wählen">
+      <a class="tab" role="tab" id="tab-informatik" href="#informatik" aria-controls="informatik" aria-selected="true">Informatik</a>
+      <a class="tab itg" role="tab" id="tab-itg" href="#itg" aria-controls="itg" aria-selected="false">ITG</a>
+    </div>
     <h1>Materialien für den Informatikunterricht</h1>
     <p>Auf diesen Seiten sammelt die Fachschaft Informatik des Rhein-Gymnasiums Übungen, interaktive Werkzeuge und
        Arbeitsmaterialien, die den Unterricht ergänzen. Wähle deine Jahrgangsstufe, um zu den passenden Materialien zu gelangen.
        Alle Angebote laufen direkt im Browser, auch auf dem iPad, ohne Installation.</p>
   </section>
 
+  <div id="informatik" role="tabpanel" aria-labelledby="tab-informatik" tabindex="-1">
   <section class="level sek1" aria-labelledby="h-sek1">
     <div class="level-head"><h2 id="h-sek1">Sekundarstufe I</h2><span>Erprobungsstufe und Wahlpflichtfach Mathematik-Informatik</span></div>
     <div class="grid">
@@ -131,19 +147,6 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-h
         <div class="badge" aria-hidden="true">9</div>
         <h3>Jahrgangsstufe 9</h3>
         <p>Wahlpflichtfach Mathematik-Informatik: Kryptographie mit interaktiven Lernkarten.</p>
-        <span class="status">Zu den Materialien
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-      </a>
-    </div>
-  </section>
-
-  <section class="level itg" aria-labelledby="h-itg">
-    <div class="level-head"><h2 id="h-itg">ITG</h2><span>Informationstechnische Grundbildung</span></div>
-    <div class="grid">
-      <a class="card itg" href="ITG/">
-        <div class="badge" aria-hidden="true">ITG</div>
-        <h3>Informationstechnische Grundbildung</h3>
-        <p>Medienkompetenz: Präsentation zum Thema Cybermobbing mit Chat-Szenen, die von selbst ablaufen.</p>
         <span class="status">Zu den Materialien
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
       </a>
@@ -187,6 +190,22 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-h
       </a>
     </div>
   </section>
+  </div>
+
+  <div id="itg" role="tabpanel" aria-labelledby="tab-itg" tabindex="-1">
+  <section class="level itg" aria-labelledby="h-itg">
+    <div class="level-head"><h2 id="h-itg">ITG</h2><span>Informationstechnische Grundbildung</span></div>
+    <div class="grid">
+      <a class="card itg" href="ITG/">
+        <div class="badge" aria-hidden="true">ITG</div>
+        <h3>Informationstechnische Grundbildung</h3>
+        <p>Medienkompetenz: Präsentation zum Thema Cybermobbing mit Chat-Szenen, die von selbst ablaufen.</p>
+        <span class="status">Zu den Materialien
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      </a>
+    </div>
+  </section>
+  </div>
 </main>
 
 <footer>
@@ -196,5 +215,36 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-h
   </div>
 </footer>
 
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(id,focus){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('aria-controls')===id;
+      t.setAttribute('aria-selected',on);
+      t.tabIndex=on?0:-1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+      if(on&&focus) t.focus();
+    });
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(e){
+      e.preventDefault();
+      var id=t.getAttribute('aria-controls');
+      select(id);
+      history.replaceState(null,'',id==='informatik'?location.pathname:'#'+id);
+    });
+    t.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      if(!d) return;
+      e.preventDefault();
+      var n=tabs[(i+d+tabs.length)%tabs.length];
+      n.click(); n.focus();
+    });
+  });
+  select(location.hash==='#itg'?'itg':'informatik');
+})();
+</script>
 </body>
 </html>
